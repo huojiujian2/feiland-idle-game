@@ -193,6 +193,10 @@ const lastResult = ref(null);
 const pendingCreatedAt = ref(null);
 let lineTimer = null;
 
+// 战报按行播放的节奏常量（新格式固定 16 行：每场 1 行 + 冠军 1 行）
+const REPORT_LINE_MS = 340;    // 单行停留时间
+const REPORT_TOTAL_MS = 6000;  // 整段战报的播放时长预算上限
+
 function chickenName(id) {
   const found = chickens.value.find(x => x.id === id) || chickens.value.find(x => x.no === id);
   return found ? found.name : '灵鸡';
@@ -254,8 +258,22 @@ async function fight() {
     lastResult.value = d;
     reportLines.value = d.report || [];
     visibleLines.value = [];
+    const finish = () => {
+      phase.value = 'result';
+      // 战报播完后更新状态数据
+      loadStatus();
+      if (d.newTitle) toast.success(`获得称号「${d.newTitle}」！`);
+    };
+    // 服务端战报为空时直接进结算，避免定时器空转
+    if (!reportLines.value.length) {
+      finish();
+      return;
+    }
     phase.value = 'battling';
-    // 逐行输出战报（每 260ms 一行）
+    if (lineTimer) { clearInterval(lineTimer); lineTimer = null; }
+    // 逐行输出战报：新格式每场 1 行 + 冠军 1 行（共 16 行），单行信息量比旧版回合流大，
+    // 因此单行节奏放宽到 340ms；若行数变多则按总时长预算自动压缩，避免播放过久
+    const step = Math.max(160, Math.min(REPORT_LINE_MS, Math.floor(REPORT_TOTAL_MS / reportLines.value.length)));
     let idx = 0;
     lineTimer = setInterval(() => {
       visibleLines.value.push(reportLines.value[idx]);
@@ -263,12 +281,9 @@ async function fight() {
       if (idx >= reportLines.value.length) {
         clearInterval(lineTimer);
         lineTimer = null;
-        phase.value = 'result';
-        // 战报播完后更新状态数据
-        loadStatus();
-        if (d.newTitle) toast.success(`获得称号「${d.newTitle}」！`);
+        finish();
       }
-    }, 260);
+    }, step);
   } finally {
     loading.value = false;
   }
@@ -352,7 +367,9 @@ onBeforeUnmount(() => { if (lineTimer) clearInterval(lineTimer); });
 
 /* 战报 */
 .report-box { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem; background: var(--bg2); border: 1px solid var(--rule); border-radius: 8px; min-height: 6rem; font-size: 0.72rem; font-family: monospace; color: var(--text); }
-.report-box.small { max-height: 14rem; overflow-y: auto; }
+/* 结算页完整战报：16 行（15 场 + 冠军）单行不换行时约占 327px，
+   22rem=352px 可完整展示且不改变实际高度（高度仍由内容撑开），仅超长战报才滚动 */
+.report-box.small { max-height: 22rem; overflow-y: auto; }
 .report-line { line-height: 1.5; }
 .report-waiting { color: var(--muted); }
 
