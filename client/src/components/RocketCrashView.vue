@@ -134,8 +134,34 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
-import api from '../api.js';
+import api, { getToken } from '../api.js';
 import { toast } from '../ui-bridge.js';
+
+// ====== 火箭接口封装（组件自持）======
+// 火箭已于上架前下线，后端 /gamble/* 端点全部 404；这 7 个包装函数从 api.js 搬到这里，
+// 让 api.js 与主包产物不再携带任何 /gamble 路径。本组件目前未被任何页面引用（保留留档），
+// 若将来重新上线，需要后端同时恢复端点。
+async function gambleRequest(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const tok = getToken();
+  if (tok) headers['Authorization'] = `Bearer ${tok}`;
+  try {
+    const res = await fetch('/api' + path, { ...options, headers });
+    let data = null;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (!res.ok) return { success: false, status: res.status, message: (data && data.message) || `请求失败 (${res.status})` };
+    return data || { success: false, message: '服务器响应格式异常' };
+  } catch (_) {
+    return { success: false, message: '网络异常：无法连接服务器' };
+  }
+}
+function gambleConfig(username) { return gambleRequest(`/player/${username}/gamble/config`); }
+function gambleBet(username, payload) { return gambleRequest(`/player/${username}/gamble/bet`, { method: 'POST', body: JSON.stringify(payload || {}) }); }
+function gambleCashout(username, clientMult) { return gambleRequest(`/player/${username}/gamble/cashout`, { method: 'POST', body: JSON.stringify({ clientMult }) }); }
+function gambleAutoexplode(username) { return gambleRequest(`/player/${username}/gamble/autoexplode`, { method: 'POST' }); }
+function gambleCancel(username) { return gambleRequest(`/player/${username}/gamble/cancel`, { method: 'POST' }); }
+function gambleStatus(username) { return gambleRequest(`/player/${username}/gamble/status`); }
+function gambleHistory(username) { return gambleRequest(`/player/${username}/gamble/history`); }
 
 const props = defineProps({
   player: { type: Object, required: true },
@@ -244,7 +270,7 @@ async function doAutoexplode() {
   let r = null;
   try {
     r = await Promise.race([
-      api.gambleAutoexplode(props.currentUser),
+      gambleAutoexplode(props.currentUser),
       timeoutPromise,
     ]);
   } catch (_) { r = null; }
@@ -383,7 +409,7 @@ function clearCanvas() {
 
 // ============ 网络 ============
 async function loadConfig() {
-  const r = await api.gambleConfig(props.currentUser);
+  const r = await gambleConfig(props.currentUser);
   if (r && r.success && r.data) {
     difficulties.value = r.data.difficulties || [];
     freePerDay.value = r.data.freeRoundsPerDay || 3;
@@ -401,7 +427,7 @@ async function loadConfig() {
 }
 
 async function loadHistory() {
-  const r = await api.gambleHistory(props.currentUser);
+  const r = await gambleHistory(props.currentUser);
   if (r && r.success && r.data) {
     history.value = r.data.history || [];
     stats.value = r.data.stats || {};
@@ -422,8 +448,8 @@ async function doLaunch() {
     return;
   }
   // v1.10 修复：开新局前兜底清服务端缓存（防止 autoexplode 已失败导致缓存残留）
-  await api.gambleAutoexplode(props.currentUser).catch(() => {});
-  const r = await api.gambleBet(props.currentUser, { difficulty: difficulty.value, isFree: false, bet: bet.value });
+  await gambleAutoexplode(props.currentUser).catch(() => {});
+  const r = await gambleBet(props.currentUser, { difficulty: difficulty.value, isFree: false, bet: bet.value });
   if (!r || !r.success) {
     toast.error(r && r.message ? r.message : '发射失败');
     return;
@@ -447,8 +473,8 @@ async function doLaunchFree() {
     return;
   }
   // 同样兜底
-  await api.gambleAutoexplode(props.currentUser).catch(() => {});
-  const r = await api.gambleBet(props.currentUser, { difficulty: difficulty.value, isFree: true, bet: 0 });
+  await gambleAutoexplode(props.currentUser).catch(() => {});
+  const r = await gambleBet(props.currentUser, { difficulty: difficulty.value, isFree: true, bet: 0 });
   if (!r || !r.success) {
     toast.error(r && r.message ? r.message : '免费发射失败');
     return;
@@ -471,7 +497,7 @@ async function doCashout() {
   // 锁定收手时的倍数（动画继续用 currentMult 渲染，但显示用 cashedMult）
   cashedMult.value = currentMult.value;
   // 不取消 rAF —— 让动画继续飞到炸点（搏一搏经典体验：看它能飞多高）
-  const r = await api.gambleCashout(props.currentUser, currentMult.value);
+  const r = await gambleCashout(props.currentUser, currentMult.value);
   if (!r || !r.success) {
     toast.error(r && r.message ? r.message : '收手失败');
     return;

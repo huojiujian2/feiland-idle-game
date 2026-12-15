@@ -89,7 +89,7 @@
 
       <!-- 战斗阶段：逐行战报 -->
       <template v-else-if="phase === 'battling'">
-        <div class="report-box">
+        <div class="report-box" ref="reportBoxRef">
           <div v-for="(line, i) in visibleLines" :key="i" class="report-line">{{ line }}</div>
           <div v-if="visibleLines.length < reportLines.length" class="report-waiting">…</div>
         </div>
@@ -99,7 +99,6 @@
       <template v-else-if="phase === 'result' && lastResult">
         <div class="result-banner" :class="lastResult.win ? 'win' : 'lose'">
           <div class="result-main">{{ lastResult.win ? '押中了！' : '押错了…' }}</div>
-          <div class="result-champion">本局冠军：{{ lastResult.champion }}</div>
           <div v-if="lastResult.win" class="result-points">积分 +{{ lastResult.pointsDelta }}</div>
           <div v-else class="result-points">积分不变</div>
         </div>
@@ -165,7 +164,7 @@
 // @module cockfight-arena
 // @description 不消耗主游戏任何资源，唯一产出斗鸡积分（仅换外观称号）
 //   流程：进入斗场（6 只灵鸡）→ 押注 1~6 → 临场干预（可跳过）→ 擂台赛战报 → 结算
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import api from '../api.js';
 import { toast } from '../ui-bridge.js';
 
@@ -191,11 +190,31 @@ const reportLines = ref([]);
 const visibleLines = ref([]);
 const lastResult = ref(null);
 const pendingCreatedAt = ref(null);
+const reportBoxRef = ref(null);
 let lineTimer = null;
 
 // 战报按行播放的节奏常量（新格式固定 16 行：每场 1 行 + 冠军 1 行）
 const REPORT_LINE_MS = 340;    // 单行停留时间
 const REPORT_TOTAL_MS = 6000;  // 整段战报的播放时长预算上限
+
+// 逐行播放时跟随滚动：小屏下战报会超出可视区，保证最新一行始终露在底栏上方
+function keepReportTailVisible() {
+  nextTick(() => {
+    const box = reportBoxRef.value;
+    const scroller = box && box.closest('.page-slide');
+    if (!box || !scroller) return;
+    const cs = getComputedStyle(document.documentElement);
+    const px = (name, fallback) => {
+      const v = parseFloat(cs.getPropertyValue(name));
+      return Number.isFinite(v) ? v : fallback;
+    };
+    // 底部固定 TabBar 的遮挡高度（含 iOS 安全区与悬浮底栏检测值）
+    const overlayH = px('--tabbar-h', 64) + px('--safe-bottom', 0) + px('--browser-bar-h', 0);
+    const visibleBottom = scroller.getBoundingClientRect().bottom - overlayH - 8;
+    const overflow = box.getBoundingClientRect().bottom - visibleBottom;
+    if (overflow > 0) scroller.scrollTop += overflow;
+  });
+}
 
 function chickenName(id) {
   const found = chickens.value.find(x => x.id === id) || chickens.value.find(x => x.no === id);
@@ -278,6 +297,7 @@ async function fight() {
     lineTimer = setInterval(() => {
       visibleLines.value.push(reportLines.value[idx]);
       idx += 1;
+      keepReportTailVisible();
       if (idx >= reportLines.value.length) {
         clearInterval(lineTimer);
         lineTimer = null;
@@ -380,7 +400,6 @@ onBeforeUnmount(() => { if (lineTimer) clearInterval(lineTimer); });
 .result-main { font-size: 1.1rem; font-weight: 800; }
 .result-banner.win .result-main { color: var(--success); }
 .result-banner.lose .result-main { color: var(--danger); }
-.result-champion { font-size: 0.8rem; color: var(--muted); }
 .result-points { font-size: 0.85rem; font-weight: 700; color: var(--accent2); font-family: monospace; }
 
 .applied-box { margin-top: 0.4rem; padding: 0.4rem 0.5rem; background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; font-size: 0.72rem; }
