@@ -1,6 +1,7 @@
 // ====== 灵鸡斗场引擎 ======
 // 完全独立：不读写金币/经验/竞技币/转生点，数据全部存在 player.cockfight
-// 流程：enterCockArena（出 6 只鸡）→ resolveCockRound（押注+干预+擂台赛+结算）
+// 流程：enterCockArena（出 6 只鸡）→ resolveCockRound（押注+干预+单循环赛+结算）
+// v1.10：擂台赛改为"每场重置血量"的单循环赛，修复 6 号位夺冠率 79.5% 的位置偏差
 const { getRand, getNow } = require('./state');
 const { getTodayKey } = require('./daily');
 const { CHICKENS, COCKFIGHT_RULES, COCKFIGHT_TITLES } = require('../data/cockfight');
@@ -64,9 +65,10 @@ function ri(min, max) {
   return Math.floor(rand() * (max - min + 1)) + min;
 }
 
-// 单场 1v1：5 回合，先手由速度决定（内部拷贝，血量通过返回值同步回守擂者）
-function battleOnce(A, B) {
-  const lines = [];
+// 单场 1v1：5 回合，先手由速度决定（内部拷贝，双方每场都满血开打）
+//   silent = true 时不生成逐回合战报（夺冠率模拟等大批量场景用，省字符串开销）
+function battleOnce(A, B, silent) {
+  const lines = silent ? null : [];
   const a = { ...A, maxHp: A.maxHp || A.hp };
   const b = { ...B, maxHp: B.maxHp || B.hp };
   let round = 1;
@@ -80,18 +82,20 @@ function battleOnce(A, B) {
       const crit = getRand()() < (atk.crit || 0);
       const dmg = (crit ? raw * R.CRIT_MULT : raw) / (def.def || 1);
       def.hp = Math.max(0, def.hp - dmg);
-      lines.push(
-        `⚔️ 第${round}回合：${atk.name} ${crit ? '进入狂暴状态（暴击！）' : '先手猛啄'}！造成 ${Math.round(dmg)} 点伤害！${def.name} 体力 ${Math.round(def.hp)}/${Math.round(def.maxHp)}`
-      );
+      if (lines) {
+        lines.push(
+          `⚔️ 第${round}回合：${atk.name} ${crit ? '进入狂暴状态（暴击！）' : '先手猛啄'}！造成 ${Math.round(dmg)} 点伤害！${def.name} 体力 ${Math.round(def.hp)}/${Math.round(def.maxHp)}`
+        );
+      }
       if (def.hp <= 0) {
-        lines.push(`💥 ${def.name} 体力归零，倒地不起！`);
+        if (lines) lines.push(`💥 ${def.name} 体力归零，倒地不起！`);
         return { winner: atk, loser: def, lines, rounds: round };
       }
     }
   }
   // 5 回合后体力高者胜；同体力比速度
   const winner = a.hp > b.hp ? a : (b.hp > a.hp ? b : (a.spd >= b.spd ? a : b));
-  lines.push(`⏱️ 五回合战罢，${winner.name} 体力更胜一筹！`);
+  if (lines) lines.push(`⏱️ 五回合战罢，${winner.name} 体力更胜一筹！`);
   return { winner, loser: winner === a ? b : a, lines, rounds: R.ROUNDS_PER_DUEL };
 }
 
@@ -108,23 +112,55 @@ function buildStats(id, mods) {
   return s;
 }
 
-// 擂台赛：6 只鸡按出场序逐场 1v1，守擂者保留血量，最后站着的为冠军
+// 单循环赛：6 只鸡两两交手一次（共 15 场），每场开始前重置体力
+//   旧实现是"守擂者继承残血"的擂台赛：1 号位要连打 5 场且越打越虚，6 号位只需打 1 场，
+//   30 万局模拟下 6 号位夺冠率 79.5%、1~3 号位约 0.01%，固定押 6 号即可稳定刷分。
+//   改为每场重置血量 + 单循环后，出场编号只决定"押注编号"，不再带来任何位置优势。
+//   冠军 = 胜场最多；同胜场依次按 速度 → 体力 → 攻击 决胜（全部取自身属性，与位置无关）。
+function compareChampion(a, b, wins) {
+  const wa = wins.get(a.id) || 0;
+  const wb = wins.get(b.id) || 0;
+  if (wa !== wb) return wa - wb;
+  if ((a.spd || 0) !== (b.spd || 0)) return (a.spd || 0) - (b.spd || 0);
+  if ((a.hp || 0) !== (b.hp || 0)) return (a.hp || 0) - (b.hp || 0);
+  return (a.atk || 0) - (b.atk || 0);
+}
+
+function runTournament(stats, collectLines) {
+  const lines = collectLines ? [] : null;
+  const wins = new Map(stats.map(s => [s.id, 0]));
+  let matchNo = 0;
+  for (let i = 0; i < stats.length; i++) {
+    for (let j = i + 1; j < stats.length; j++) {
+      matchNo += 1;
+      // battleOnce 内部拷贝双方数值，因此每场都是满血开打（不再继承上一场残血）
+      const duel = battleOnce(stats[i], stats[j], !collectLines);
+      wins.set(duel.winner.id, (wins.get(duel.winner.id) || 0) + 1);
+      if (lines) {
+        // 每场只记一行结果：15 场 × 逐回合明细会把战报撑到上百行（前端逐行 260ms 播不完）
+        const how = duel.rounds < R.ROUNDS_PER_DUEL ? `第${duel.rounds}回合 KO` : `${duel.rounds}回合体力胜出`;
+        lines.push(`【第${matchNo}场】${stats[i].name} vs ${stats[j].name} → ${duel.winner.name} 胜（${how}）`);
+      }
+    }
+  }
+  let champ = stats[0];
+  for (const s of stats) {
+    if (compareChampion(s, champ, wins) > 0) champ = s;
+  }
+  if (lines) lines.push(`👑 本局冠军：${champ.name}（${wins.get(champ.id)} 胜）`);
+  return { championId: champ.id, championName: champ.name, championWins: wins.get(champ.id), lines };
+}
+
+// 擂台赛（对外名）：单循环赛 + 每场重置血量
 function simulateLineup(lineupIds, mods) {
   const stats = lineupIds.map(id => buildStats(id, mods)).filter(Boolean);
-  const lines = [];
-  let champ = stats[0];
-  for (let i = 1; i < stats.length; i++) {
-    lines.push(`【第${i}场】${champ.name} vs ${stats[i].name}`);
-    const duel = battleOnce(champ, stats[i]);
-    lines.push(...duel.lines);
-    // 守擂者血量同步（battleOnce 内部拷贝）
-    const next = duel.winner.id === champ.id ? champ : stats[i];
-    next.hp = duel.winner.hp;
-    champ = next;
-    lines.push(`🏆 ${champ.name} 获胜，继续守擂！`);
-  }
-  lines.push(`👑 本局冠军：${champ.name}`);
-  return { championId: champ.id, championName: champ.name, lines };
+  return runTournament(stats, true);
+}
+
+// 只求冠军（不生成战报）：供夺冠率模拟/回归测试使用
+function simulateChampion(lineupIds, mods) {
+  const stats = lineupIds.map(id => buildStats(id, mods)).filter(Boolean);
+  return runTournament(stats, false).championId;
 }
 
 // ---------- 流程 ----------
@@ -409,5 +445,6 @@ module.exports = {
   exchangeCockfightTitle,
   // 测试用纯函数
   __simulateLineup: simulateLineup,
+  __simulateChampion: simulateChampion,
   __battleOnce: battleOnce,
 };

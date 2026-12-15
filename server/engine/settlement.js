@@ -33,6 +33,8 @@ function assertSettlementReward(type, reward) {
     cock_exchange: ['title','cost','points'],
     expedition: ['gold','exp','materials','equips'],
     daily_active: ['gold','exp','materials'],
+    // 星际火箭：一局最多一条 ledger，reward 只记实际派彩/退款金额（0 = 输或免费局）
+    gamble_round: ['gold'],
   };
   const allowed = allowedByType[type];
   if (!allowed) return { valid:false, message:`未知 type ${type}` };
@@ -122,6 +124,10 @@ function assertSettlementReward(type, reward) {
     const keys = Object.keys(reward).sort().join(',');
     const ok = keys==='gold' || keys==='exp,materials' || keys==='materials';
     if (!ok) return { valid:false, message:'daily_active 组合非法，仅允许 {gold}|{exp,materials}|{materials}' };
+  } else if (type === 'gamble_round') {
+    // 一局只允许一个 gold 字段（派彩/退款金额），且必须非负
+    if (keys.length !== 1 || keys[0] !== 'gold') return { valid:false, message:'gamble_round 必须恰含 gold' };
+    if (!isNonNegativeNumber(reward.gold)) return { valid:false, message:'gold 非法' };
   }
   return { valid:true };
 }

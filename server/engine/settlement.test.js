@@ -35,6 +35,10 @@ describe('assertSettlementReward valid',()=>{
     assert.equal(assertSettlementReward('cock_round',{pointsDelta:0,points:0,title:'斗鸡新人'}).valid,true);
     assert.equal(assertSettlementReward('cock_exchange',{title:'斗鸡新人',cost:5,points:10}).valid,true);
   });
+  it('gamble_round（星际火箭派彩/退款）',()=>{
+    assert.equal(assertSettlementReward('gamble_round',{gold:0}).valid,true);
+    assert.equal(assertSettlementReward('gamble_round',{gold:2944}).valid,true);
+  });
 });
 
 describe('assertSettlementReward invalid',()=>{
@@ -52,6 +56,12 @@ describe('assertSettlementReward invalid',()=>{
     assert.equal(assertSettlementReward('cock_exchange',{title:'a',cost:0,points:1}).valid,false);
     assert.equal(assertSettlementReward('cock_round',{pointsDelta:1}).valid,false);
     assert.equal(assertSettlementReward('boss_participation',{gold:1}).valid,false);
+  });
+  it('gamble_round 只允许单个非负 gold',()=>{
+    assert.equal(assertSettlementReward('gamble_round',{}).valid,false);
+    assert.equal(assertSettlementReward('gamble_round',{gold:-1}).valid,false);
+    assert.equal(assertSettlementReward('gamble_round',{gold:10,bet:100}).valid,false);
+    assert.equal(assertSettlementReward('gamble_round',{gold:'10'}).valid,false);
   });
   it('achievement cross type extra keys',()=>{
     assert.equal(assertSettlementReward('daily',{affixId:'x'}).valid,false);

@@ -312,6 +312,7 @@ module.exports = {
   exchangeCockfightTitle: cockfight.exchangeCockfightTitle,
   // 斗鸡纯函数（测试用）
   __simulateLineup: cockfight.__simulateLineup,
+  __simulateChampion: cockfight.__simulateChampion,
   __battleOnce: cockfight.__battleOnce,
   // 远征
   dispatchExpedition: expedition.dispatchExpedition,

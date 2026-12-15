@@ -321,10 +321,12 @@ function migratePlayer(player) {
 }
 
 // 加点（grantGold/grantExpWithLevelUp 注入到 daily 模块）
-function grantGold(player, amount) {
+//   opts.exact = true：金额已由服务端玩法定价（如博彩派彩/退款），不再乘后台金币倍率
+function grantGold(player, amount, opts) {
   if (!amount) return;
+  const exact = !!(opts && opts.exact);
   // v1.07 服务器金币倍率（其他产出点已自乘，避免双重；idle/daily/expedition/active/items.出售 全部经此）
-  const scaled = Math.floor((amount || 0) * svrCfg.goldMult());
+  const scaled = exact ? Math.floor(amount || 0) : Math.floor((amount || 0) * svrCfg.goldMult());
   if (scaled <= 0) return;
   player.gold += scaled;
   svrCfg.applyGoldCap(player); // 全服金币持有上限

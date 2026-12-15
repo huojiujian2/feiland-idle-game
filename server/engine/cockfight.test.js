@@ -123,9 +123,13 @@ describe('灵鸡斗场', () => {
     const p = makePlayer();
     engine.enterCockArena(p);
     const lineup = p.cockfight.current.lineup;
-    const sim = engine.__simulateLineup(lineup, {});
-    const champIdx = lineup.indexOf(sim.championId);
-    const betNo = champIdx === 0 ? 2 : 1;
+    // 激将法会给押注的鸡暴击 +50%，所以要按"带干预"的模拟挑一个必然押错的编号
+    let betNo = 0;
+    for (let i = 0; i < lineup.length; i++) {
+      const sim = engine.__simulateLineup(lineup, { critAdd: { [lineup[i]]: 0.5 } });
+      if (sim.championId !== lineup[i]) { betNo = i + 1; break; }
+    }
+    assert.ok(betNo >= 1, '应存在"带激将法也赢不了"的编号');
     const bannedId = lineup[betNo - 1];
     const bannedName = CHICKENS.find(c => c.id === bannedId).name;
 
