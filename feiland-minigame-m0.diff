@@ -1,0 +1,2053 @@
+diff --git a/miniapp/game.js b/miniapp/game.js
+new file mode 100644
+index 0000000..2e7610a
+--- /dev/null
++++ b/miniapp/game.js
+@@ -0,0 +1,10 @@
++// 自动生成文件：源码在 miniapp/src/，修改后请执行 npm run build（勿直接编辑）。
++var vt=Object.defineProperty;var ke=Object.getOwnPropertySymbols;var Et=Object.prototype.hasOwnProperty,Tt=Object.prototype.propertyIsEnumerable;var De=(e,t,n)=>t in e?vt(e,t,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[t]=n,Ie=(e,t)=>{for(var n in t||(t={}))Et.call(t,n)&&De(e,n,t[n]);if(ke)for(var n of ke(t))Tt.call(t,n)&&De(e,n,t[n]);return e};var le="https://api.example.com";var Ot="http://localhost:3001";var R={token:"ferland-jwt",username:"ferland-username"};function z(){try{let e=wx.getAccountInfoSync();return e&&e.miniProgram&&e.miniProgram.envVersion||"develop"}catch(e){return"develop"}}function B(){return z()==="develop"?Ot:le}var Ce=`${B().replace(/\/+$/,"")}/api`;function Me(e=B()){let t=[];if(/^https:\/\//i.test(e||"")||t.push("必须是 https:// 协议"),/^https?:\/\/[^/:]+:\d+/.test(e||"")&&t.push("不能带端口"),/example\.com$/i.test(String(e||"").replace(/\/+$/,"").replace(/^https?:\/\//,""))&&t.push("仍是占位域名（api.example.com）"),!t.length)return!0;let n=`[config] API 域名不合法：${t.join("；")}，当前值 ${e}`;if(z()==="release")throw new Error(n);return console.warn(n),!1}var Y=new Map;function ce(){return typeof wx!="undefined"&&typeof wx.getStorageSync=="function"&&typeof wx.setStorageSync=="function"}function U(e){try{if(!ce())return Y.has(e)?Y.get(e):null;let t=wx.getStorageSync(e);return t===""||t===void 0||t===null?null:t}catch(t){return console.warn("[storage] getItem 失败:",e,t&&t.message),null}}function ue(e,t){try{if(!ce()){Y.set(e,t);return}wx.setStorageSync(e,t)}catch(n){console.warn("[storage] setItem 失败:",e,n&&n.message)}}function X(e){try{if(!ce()){Y.delete(e);return}wx.removeStorageSync(e)}catch(t){console.warn("[storage] removeItem 失败:",e,t&&t.message)}}xt();var fe=null;function Le(e){fe=typeof e=="function"?e:null}function a(e,t={}){let n=t||{},i=Ie({"Content-Type":"application/json"},n.headers||{}),r=U(R.token);return r&&(i.Authorization=`Bearer ${r}`),new Promise(s=>{if(typeof wx=="undefined"||typeof wx.request!="function"){s({success:!1,message:"网络异常：当前环境不支持 wx.request"});return}wx.request({url:Ce+e,method:(n.method||"GET").toUpperCase(),header:i,data:n.body,timeout:n.timeout||15e3,success(o){s(Nt(e,o||{}))},fail(o){console.warn("[api] 网络异常:",e,o&&o.errMsg),s({success:!1,message:"网络异常：无法连接服务器，请确认后端已启动"})}})})}function Nt(e,t){let n=t.statusCode,i=t.data;if(typeof i=="string")try{i=JSON.parse(i)}catch(r){i=null}if(n===401){At();try{fe&&fe()}catch(r){}return{success:!1,message:i&&i.message||"未登录或登录已过期"}}return n<200||n>=300?(n>=500&&console.error("[api] 服务端错误:",e,n,i&&i.message),{success:!1,status:n,message:i&&i.message||`请求失败 (${n})`}):!i||typeof i.success=="undefined"?(console.warn("[api] 响应格式异常:",e,i),{success:!1,message:"服务器响应格式异常"}):i}function At(){try{X(R.token)}catch(e){}try{X(R.username)}catch(e){}}function xt(){let e=typeof GameGlobal!="undefined"?GameGlobal:typeof globalThis!="undefined"?globalThis:null;if(!e||typeof e.URLSearchParams!="undefined")return;let t=r=>encodeURIComponent(String(r)).replace(/%20/g,"+"),n=r=>{try{return decodeURIComponent(String(r).replace(/\+/g," "))}catch(s){return String(r)}};class i{constructor(s){if(this._map=new Map,typeof s=="string"){let o=s.replace(/^\?/,"");o&&o.split("&").forEach(l=>{if(!l)return;let u=l.indexOf("="),h=u===-1?l:l.slice(0,u),c=u===-1?"":l.slice(u+1);this.append(n(h),n(c))})}else s&&typeof s=="object"&&Object.keys(s).forEach(o=>this.append(o,s[o]))}append(s,o){let l=String(s),u=this._map.get(l)||[];return u.push(String(o)),this._map.set(l,u),this}set(s,o){return this._map.set(String(s),[String(o)]),this}get(s){let o=this._map.get(String(s));return o?o[0]:null}getAll(s){return(this._map.get(String(s))||[]).slice()}has(s){return this._map.has(String(s))}delete(s){this._map.delete(String(s))}forEach(s){this._map.forEach((o,l)=>o.forEach(u=>s(u,l,this)))}toString(){let s=[];return this._map.forEach((o,l)=>{o.forEach(u=>s.push(`${t(l)}=${t(u)}`))}),s.join("&")}}e.URLSearchParams=i,typeof globalThis!="undefined"&&globalThis!==e&&(globalThis.URLSearchParams=i)}var Ue=R.token,Fe=R.username;function Ge(e){Le(e)}function He(){try{return U(Ue)}catch(e){return null}}function je(){try{return U(Fe)}catch(e){return null}}function Ve(e,t){try{ue(Ue,e),t&&ue(Fe,t)}catch(n){}}var Je={register(e,t){return a("/register",{method:"POST",body:JSON.stringify({username:e,password:t})})},async login(e,t){let n=await a("/login",{method:"POST",body:JSON.stringify({username:e,password:t})});return n&&n.success&&n.token&&Ve(n.token,n.username||e),n},async createCharacter(e,t){let n=await a(`/player/${e}/create-character`,{method:"POST",body:JSON.stringify({charName:t})});return n&&n.success&&n.token&&Ve(n.token,n.username||e),n},getPlayer(e){return a(`/player/${e}`)},getPlayerLight(e){return a(`/player/${e}/view-light`)},getPlayerMap(e){return a(`/player/${e}/view-map`)},getAnnouncements(){return a("/announce")},changeArea(e,t){return a(`/player/${e}/area`,{method:"POST",body:JSON.stringify({areaId:t})})},allocateAttributes(e,t){return a(`/player/${e}/attributes`,{method:"POST",body:JSON.stringify(t)})},autoAllocate(e){return a(`/player/${e}/auto-allocate`,{method:"POST"})},applyPresetRatio(e,t){return a(`/player/${e}/attr-presets/apply-by-ratio`,{method:"POST",body:JSON.stringify({ratio:t})})},setAvatar(e,t){return a(`/player/${e}/avatar`,{method:"POST",body:JSON.stringify({avatar:t||""})})},saveAttrPreset(e,t){let n;return typeof t=="string"?n={name:t}:n=t,a(`/player/${e}/attr-presets`,{method:"POST",body:JSON.stringify(n)})},applyAttrPreset(e,t){return a(`/player/${e}/attr-presets/${t}/apply`,{method:"POST"})},deleteAttrPresetBySlot(e,t){return a(`/player/${e}/attr-presets/delete-by-slot`,{method:"POST",body:JSON.stringify({slot:t})})},deleteAttrPreset(e,t){return a(`/player/${e}/attr-presets/${t}`,{method:"DELETE"})},gambleConfig(e){return a(`/player/${e}/gamble/config`)},gambleBet(e,t){return a(`/player/${e}/gamble/bet`,{method:"POST",body:JSON.stringify(t||{})})},gambleCashout(e,t){return a(`/player/${e}/gamble/cashout`,{method:"POST",body:JSON.stringify({clientMult:t})})},gambleAutoexplode(e){return a(`/player/${e}/gamble/autoexplode`,{method:"POST"})},gambleCancel(e){return a(`/player/${e}/gamble/cancel`,{method:"POST"})},gambleStatus(e){return a(`/player/${e}/gamble/status`)},gambleHistory(e){return a(`/player/${e}/gamble/history`)},getReincShop(e){return a(`/reinc-shop${e?`?username=${encodeURIComponent(e)}`:""}`)},buyReincShopItem(e,t,n){return a("/reinc-shop/buy",{method:"POST",body:JSON.stringify({username:e,itemId:t,option:n})})},chooseJob(e,t){return a(`/player/${e}/job`,{method:"POST",body:JSON.stringify({jobPath:t})})},getJobs(){return a("/data/jobs")},equipAffix(e,t,n){return a(`/player/${e}/affix`,{method:"POST",body:JSON.stringify({affixId:t,slot:n})})},unequipAffix(e,t){return a(`/player/${e}/affix/unequip`,{method:"POST",body:JSON.stringify({affixId:t})})},getAffixes(){return a("/data/affixes")},equip(e,t){return a(`/player/${e}/equip`,{method:"POST",body:JSON.stringify({itemUid:t})})},unequip(e,t){return a(`/player/${e}/unequip`,{method:"POST",body:JSON.stringify({slot:t})})},getShop(e){return a(`/shop${e?`?username=${encodeURIComponent(e)}`:""}`)},buy(e,t,n){return a(`/player/${e}/buy`,{method:"POST",body:JSON.stringify({itemId:t,count:n})})},useItem(e,t,n){return a(`/player/${e}/use`,{method:"POST",body:JSON.stringify({itemId:t,count:n})})},sellMaterial(e,t,n){return a(`/player/${e}/sell-material`,{method:"POST",body:JSON.stringify({itemName:t,count:n})})},sellEquip(e,t){return a(`/player/${e}/sell-equip`,{method:"POST",body:JSON.stringify({itemUid:t})})},sellEquipsByLevel(e,t){return a(`/player/${e}/sell-equip-by-level`,{method:"POST",body:JSON.stringify({maxLevel:t})})},getAreas(){return a("/areas")},evolve(e){return a(`/player/${e}/evolve`,{method:"POST"})},enchant(e,t,n){return a(`/player/${e}/enchant`,{method:"POST",body:JSON.stringify({itemUid:t,recipeId:n})})},learnLaw(e,t){return a(`/player/${e}/learn-law`,{method:"POST",body:JSON.stringify({lawId:t})})},ascend(e){return a(`/player/${e}/ascend`,{method:"POST"})},getCodex(){return a("/codex")},getLeaderboard(e,t){let n=t?`?type=${e}&username=${encodeURIComponent(t)}`:`?type=${e}`;return a(`/leaderboard${n}`)},reincarnate(e){return a(`/player/${e}/reincarnate`,{method:"POST"})},autoReincarnate(e,t,n){return a(`/player/${e}/auto-reincarnate`,{method:"POST",body:JSON.stringify({times:t,targetLevel:n})})},getReincarnationInfo(e){return a(`/player/${e}/reincarnation`)},markReincarnHintShown(e){return a(`/player/${e}/reincarn-hint-shown`,{method:"POST"})},upgradeEquipment(e,t){return a(`/player/${e}/equipment/upgrade`,{method:"POST",body:JSON.stringify({itemUid:t})})},mergeEquipment(e,t){return a(`/player/${e}/equipment/merge`,{method:"POST",body:JSON.stringify({itemUids:t})})},reforgeEquipment(e,t){return a(`/player/${e}/equipment/reforge`,{method:"POST",body:JSON.stringify({itemUid:t})})},sortInventory(e){return a(`/player/${e}/inventory/sort`,{method:"POST",body:JSON.stringify({})})},getWorldBoss(e){let t=e?`?username=${encodeURIComponent(e)}`:"";return a(`/worldboss/active${t}`)},attackWorldBoss(e){return a(`/player/${e}/worldboss/attack`,{method:"POST"})},getTitles(e){return a(`/player/${e}/titles`)},equipTitle(e,t){return a(`/player/${e}/titles/equip`,{method:"POST",body:JSON.stringify({key:t})})},getCockfight(e){return a(`/player/${e}/cockfight`)},enterCockArena(e){return a(`/player/${e}/cockfight/enter`,{method:"POST"})},resolveCockRound(e,t,n,i){return a(`/player/${e}/cockfight/resolve`,{method:"POST",body:JSON.stringify({bet:t,intervention:n,createdAt:i})})},exchangeCockfightTitle(e,t){return a(`/player/${e}/cockfight/exchange`,{method:"POST",body:JSON.stringify({titleKey:t})})},getGenesis(e){return a(`/player/${e}/genesis`)},birthMonster(e,t){return a(`/player/${e}/genesis/monster`,{method:"POST",body:JSON.stringify(t)})},forgeEquip(e,t){return a(`/player/${e}/genesis/equip`,{method:"POST",body:JSON.stringify(t)})},deleteGenesis(e,t,n){return a(`/player/${e}/genesis/delete`,{method:"POST",body:JSON.stringify({kind:t,id:n})})},getPlayerNames(){return a("/players/names")},setStrategy(e,t){return a(`/player/${e}/strategy`,{method:"POST",body:JSON.stringify({strategy:t})})},getExpeditionConfig(){return a("/expedition/config")},getExpedition(e){return a(`/player/${e}/expedition`)},dispatchExpedition(e,t,n){return a(`/player/${e}/expedition/dispatch`,{method:"POST",body:JSON.stringify({areaId:t,durationKey:n})})},chooseExpeditionEvent(e,t,n){return a(`/player/${e}/expedition/event/choose`,{method:"POST",body:JSON.stringify({eventId:t,choiceId:n})})},claimExpedition(e,t){return a(`/player/${e}/expedition/claim`,{method:"POST",body:JSON.stringify({expeditionId:t})})},getGuilds(e,t,n){let i=new URLSearchParams;e&&i.set("q",e),t&&i.set("page",String(t)),n&&i.set("pageSize",String(n));let r=i.toString();return a(`/guilds${r?`?${r}`:""}`)},getMyGuild(e){return a(`/player/${e}/guild`)},createGuild(e,t){return a(`/player/${e}/guild/create`,{method:"POST",body:JSON.stringify({name:t})})},joinGuild(e,t){return a(`/player/${e}/guild/join`,{method:"POST",body:JSON.stringify({guildId:t})})},leaveGuild(e){return a(`/player/${e}/guild/leave`,{method:"POST"})},kickGuildMember(e,t){return a(`/player/${e}/guild/kick`,{method:"POST",body:JSON.stringify({targetUsername:t})})},updateGuildRole(e,t,n){return a(`/player/${e}/guild/role`,{method:"POST",body:JSON.stringify({targetUsername:t,role:n})})},transferGuild(e,t){return a(`/player/${e}/guild/transfer`,{method:"POST",body:JSON.stringify({targetUsername:t})})},updateGuildAnnouncement(e,t){return a(`/player/${e}/guild/announcement`,{method:"POST",body:JSON.stringify({text:t})})},donateGuild(e,t){return a(`/player/${e}/guild/donate`,{method:"POST",body:JSON.stringify({donateId:t})})},disbandGuild(e){return a(`/player/${e}/guild/disband`,{method:"POST"})},claimDaily(e,t){return a(`/player/${e}/quest/daily/${t}/claim`,{method:"POST"})},claimChest(e){return a(`/player/${e}/quest/chest/claim`,{method:"POST"})},claimAchievement(e,t){return a(`/player/${e}/quest/achievement/${t}/claim`,{method:"POST"})},claimDailyActive(e,t){return a(`/player/${e}/daily-active/claim`,{method:"POST",body:JSON.stringify({tier:t})})},updateTutorial(e,t){return a(`/player/${e}/tutorial`,{method:"POST",body:JSON.stringify({step:t})})},getOpponents(e){return a(`/arena/opponents/${e}`)},challenge(e,t,n,i){return a("/arena/challenge",{method:"POST",body:JSON.stringify({username:e,targetUsername:t,isBot:n,requestId:i})})},getArenaRanking(){return a("/arena/ranking")},getArenaRecords(e){return a(`/arena/records/${e}`)},getArenaShop(e){return a(`/arena/shop${e?`?username=${encodeURIComponent(e)}`:""}`)},buyArenaItem(e,t){return a("/arena/buy",{method:"POST",body:JSON.stringify({username:e,itemId:t})})},getArenaSeason(e){let t=e?`?username=${encodeURIComponent(e)}`:"";return a(`/arena/season${t}`)},getArenaRewards(e,t){let n=t?`?username=${encodeURIComponent(t)}`:"";return a(`/arena/rewards/${e}${n}`)}};/**
++* @vue/shared v3.5.47
++* (c) 2018-present Yuxi (Evan) You and Vue contributors
++* @license MIT
++**/function pe(e){let t=Object.create(null);for(let n of e.split(","))t[n]=1;return n=>n in t}var de=Object.assign;var Rt=Object.prototype.hasOwnProperty,Z=(e,t)=>Rt.call(e,t),D=Array.isArray,F=e=>We(e)==="[object Map]";var qe=e=>typeof e=="function",Pt=e=>typeof e=="string",I=e=>typeof e=="symbol",C=e=>e!==null&&typeof e=="object";var $t=Object.prototype.toString,We=e=>$t.call(e),Ke=e=>We(e).slice(8,-1);var Q=e=>Pt(e)&&e!=="NaN"&&e[0]!=="-"&&""+parseInt(e,10)===e;var O=(e,t)=>!Object.is(e,t);var kt="itemscope,allowfullscreen,disablepictureinpicture,disableremoteplayback,formnovalidate,ismap,nomodule,novalidate,playsinline,readonly";var Nn=pe(kt+",async,autofocus,autoplay,controls,default,defer,disabled,inert,loop,open,required,reversed,scoped,seamless,checked,muted,multiple,selected,webkitdirectory");/**
++* @vue/reactivity v3.5.47
++* (c) 2018-present Yuxi (Evan) You and Vue contributors
++* @license MIT
++**/var S;var Ye=0,H,j;function Dt(e,t=!1){if(e.flags|=8,t){e.next=j,j=e;return}e.next=H,H=e}function Oe(){Ye++}function we(){if(--Ye>0)return;if(j){let t=j;for(j=void 0;t;){let n=t.next;t.next=void 0,t.flags&=-9,t=n}}let e;for(;H;){let t=H;for(H=void 0;t;){let n=t.next;if(t.next=void 0,t.flags&=-9,t.flags&1)try{t.trigger()}catch(i){e||(e=i)}t=n}}if(e)throw e}function It(e){for(let t=e.deps;t;t=t.nextDep)t.version=-1,t.prevActiveLink=t.dep.activeLink,t.dep.activeLink=t}function Ct(e){let t,n=e.depsTail,i=n;for(;i;){let r=i.prevDep;i.version===-1?(i===n&&(n=r),Ze(i),Lt(i)):t=i,i.dep.activeLink=i.prevActiveLink,i.prevActiveLink=void 0,i=r}e.deps=t,e.depsTail=n}function Mt(e){for(let t=e.deps;t;t=t.nextDep)if(t.dep.version!==t.version||t.dep.computed&&(Xe(t.dep.computed)||t.dep.version!==t.version))return!0;return!!e._dirty}function Xe(e){if(e.flags&4&&!(e.flags&16)||(e.flags&=-17,e.globalVersion===q)||(e.globalVersion=q,!e.isSSR&&e.flags&128&&(!e.deps&&!e._dirty||!Mt(e))))return;e.flags|=2;let t=e.dep,n=S,i=N;S=e,N=!0;try{It(e);let r=e.fn(e._value);(t.version===0||O(r,e._value))&&(e.flags|=128,e._value=r,t.version++)}catch(r){throw t.version++,r}finally{S=n,N=i,Ct(e),e.flags&=-3}}function Ze(e,t=!1){let{dep:n,prevSub:i,nextSub:r}=e;if(i&&(i.nextSub=r,e.prevSub=void 0),r&&(r.prevSub=i,e.nextSub=void 0),n.subs===e&&(n.subs=i,!i&&n.computed)){n.computed.flags&=-5;for(let s=n.computed.deps;s;s=s.nextDep)Ze(s,!0)}!t&&!--n.sc&&n.map&&n.map.delete(n.key)}function Lt(e){let{prevDep:t,nextDep:n}=e;t&&(t.nextDep=n,e.prevDep=void 0),n&&(n.prevDep=t,e.nextDep=void 0)}var N=!0,Qe=[];function Vt(){Qe.push(N),N=!1}function Ut(){let e=Qe.pop();N=e===void 0?!0:e}var q=0,me=class{constructor(t,n){this.sub=t,this.dep=n,this.version=n.version,this.nextDep=this.prevDep=this.nextSub=this.prevSub=this.prevActiveLink=void 0}},ne=class{constructor(t){this.computed=t,this.version=0,this.activeLink=void 0,this.subs=void 0,this.map=void 0,this.key=void 0,this.sc=0,this.__v_skip=!0}track(t){if(!S||!N||S===this.computed)return;let n=this.activeLink;if(n===void 0||n.sub!==S)n=this.activeLink=new me(S,this),S.deps?(n.prevDep=S.depsTail,S.depsTail.nextDep=n,S.depsTail=n):S.deps=S.depsTail=n,et(n);else if(n.version===-1&&(n.version=this.version,n.nextDep)){let i=n.nextDep;i.prevDep=n.prevDep,n.prevDep&&(n.prevDep.nextDep=i),n.prevDep=S.depsTail,n.nextDep=void 0,S.depsTail.nextDep=n,S.depsTail=n,S.deps===n&&(S.deps=i)}return n}trigger(t){this.version++,q++,this.notify(t)}notify(t){Oe();try{for(let n=this.subs;n;n=n.prevSub)n.sub.notify()&&n.sub.dep.notify()}finally{we()}}};function et(e){if(e.dep.sc++,e.sub.flags&4){let t=e.dep.computed;if(t&&!e.dep.subs){t.flags|=20;for(let i=t.deps;i;i=i.nextDep)et(i)}let n=e.dep.subs;n!==e&&(e.prevSub=n,n&&(n.nextSub=e)),e.dep.subs=e}}var ye=new WeakMap,P=Symbol(""),Se=Symbol(""),W=Symbol("");function _(e,t,n){if(N&&S){let i=ye.get(e);i||ye.set(e,i=new Map);let r=i.get(n);r||(i.set(n,r=new ne),r.map=i,r.key=n),r.track()}}function w(e,t,n,i,r,s){let o=ye.get(e);if(!o){q++;return}let l=u=>{u&&u.trigger()};if(Oe(),t==="clear")o.forEach(l);else{let u=D(e),h=u&&Q(n);if(u&&n==="length"){let c=Number(i);o.forEach((f,d)=>{(d==="length"||d===W||!I(d)&&d>=c)&&l(f)})}else switch((n!==void 0||o.has(void 0))&&l(o.get(n)),h&&l(o.get(W)),t){case"add":u?h&&l(o.get("length")):(l(o.get(P)),F(e)&&l(o.get(Se)));break;case"delete":u||(l(o.get(P)),F(e)&&l(o.get(Se)));break;case"set":F(e)&&l(o.get(P));break}}we()}function M(e){let t=m(e);return t===e||(_(t,"iterate",W),$(e))?t:A(e)?Ae(e)?t.map(n=>k(x(n))):t.map(k):t.map(x)}function Ne(e){return _(e=m(e),"iterate",W),e}var Ft=e=>k(x(e));function E(e){return A(e)?Ae(e)?Ft:k:x}var Gt={__proto__:null,[Symbol.iterator](){return he(this,Symbol.iterator,E(this))},concat(...e){return M(this).concat(...e.map(t=>D(t)?M(t):t))},entries(){let e=E(this);return he(this,"entries",t=>(t[1]=e(t[1]),t))},every(e,t){return v(this,"every",e,t,void 0,arguments)},filter(e,t){return v(this,"filter",e,t,n=>n.map(E(this)),arguments)},find(e,t){return v(this,"find",e,t,n=>E(this)(n),arguments)},findIndex(e,t){return v(this,"findIndex",e,t,void 0,arguments)},findLast(e,t){return v(this,"findLast",e,t,n=>E(this)(n),arguments)},findLastIndex(e,t){return v(this,"findLastIndex",e,t,void 0,arguments)},forEach(e,t){return v(this,"forEach",e,t,void 0,arguments)},includes(...e){return ge(this,"includes",e)},indexOf(...e){return ge(this,"indexOf",e)},join(e){return M(this).join(e)},lastIndexOf(...e){return ge(this,"lastIndexOf",e)},map(e,t){return v(this,"map",e,t,void 0,arguments)},pop(){return G(this,"pop")},push(...e){return G(this,"push",e)},reduce(e,...t){return Be(this,"reduce",e,t)},reduceRight(e,...t){return Be(this,"reduceRight",e,t)},shift(){return G(this,"shift")},some(e,t){return v(this,"some",e,t,void 0,arguments)},splice(...e){return G(this,"splice",e)},toReversed(){return M(this).toReversed()},toSorted(e){return M(this).toSorted(e)},toSpliced(...e){return M(this).toSpliced(...e)},unshift(...e){return G(this,"unshift",e)},values(){return he(this,"values",E(this))}};function he(e,t,n){let i=Ne(e),r=i[t],s=r.call(i);if(i!==e&&!$(e)){if(s[Symbol.toStringTag]==="Array Iterator"){let o=Object.create(Object.getPrototypeOf(s));return o.next=()=>ze(s.next(),n),r!==tt[t]&&Object.defineProperties(o,{return:{get(){let l=s.return;return typeof l=="function"?l.bind(s):l}},throw:{get(){let l=s.throw;return typeof l=="function"?l.bind(s):l}}}),o}s._next=s.next,s.next=()=>ze(s._next(),n)}return s}function ze(e,t){return e.done||(e.value=t(e.value)),e}var tt=Array.prototype;function v(e,t,n,i,r,s){let o=Ne(e),l=o!==e&&!$(e),u=o[t];if(u!==tt[t]){let f=u.apply(e,s);return l?x(f):f}let h=n;if(o!==e)if(l){let f=E(e);h=function(d,p){return n.call(this,f(d),p,e)}}else n.length>2&&(h=function(f,d){return n.call(this,f,d,e)});let c=u.call(o,h,i);return l&&r?r(c):c}function Be(e,t,n,i){let r=Ne(e),s=r!==e&&!$(e),o=n,l=!1;if(r!==e)if(s){let h=E(e);l=i.length===0,o=function(c,f,d){return l&&(l=!1,c=h(c)),n.call(this,c,h(f),d,e)}}else n.length>3&&(o=function(h,c,f){return n.call(this,h,c,f,e)});let u=r[t](o,...i);return l?E(e)(u):u}function ge(e,t,n){let i=m(e);_(i,"iterate",W);let r=i[t](...n);return(r===-1||r===!1)&&Qt(n[0])?(n[0]=m(n[0]),i[t](...n)):r}function G(e,t,n=[]){Vt(),Oe();let i=m(e)[t].apply(e,n);return we(),Ut(),i}var Ht=pe("__proto__,__v_isRef,__isVue"),nt=new Set(Object.getOwnPropertyNames(Symbol).filter(e=>e!=="arguments"&&e!=="caller").map(e=>Symbol[e]).filter(I));function jt(e){I(e)||(e=String(e));let t=m(this);return _(t,"has",e),t.hasOwnProperty(e)}var re=class{constructor(t=!1,n=!1){this._isReadonly=t,this._isShallow=n}get(t,n,i){if(n==="__v_skip")return t.__v_skip;let r=this._isReadonly,s=this._isShallow;if(n==="__v_isReactive")return!r;if(n==="__v_isReadonly")return r;if(n==="__v_isShallow")return s;if(n==="__v_raw")return i===(r?s?Xt:st:s?Yt:it).get(t)||Object.getPrototypeOf(t)===Object.getPrototypeOf(i)?t:void 0;let o=D(t);if(!r){let u;if(o&&(u=Gt[n]))return u;if(n==="hasOwnProperty")return jt}let l=Reflect.get(t,n,J(t)?t:i);if((I(n)?nt.has(n):Ht(n))||(r||_(t,"get",n),s))return l;if(J(l)){let u=o&&Q(n)?l:l.value;return r&&C(u)?Ee(u):u}return C(l)?r?Ee(l):ie(l):l}},_e=class extends re{constructor(t=!1){super(!1,t)}set(t,n,i,r){let s=t[n],o=D(t)&&Q(n);if(!this._isShallow){let h=A(s);if(!$(i)&&!A(i)&&(s=m(s),i=m(i)),!o&&J(s)&&!J(i))return h||(s.value=i),!0}let l=o?Number(n)<t.length:Z(t,n),u=Reflect.set(t,n,i,J(t)?t:r);return t===m(r)&&u&&(l?O(i,s)&&w(t,"set",n,i,s):w(t,"add",n,i)),u}deleteProperty(t,n){let i=Z(t,n),r=t[n],s=Reflect.deleteProperty(t,n);return s&&i&&w(t,"delete",n,void 0,r),s}has(t,n){let i=Reflect.has(t,n);return(!I(n)||!nt.has(n))&&_(t,"has",n),i}ownKeys(t){return _(t,"iterate",D(t)?"length":P),Reflect.ownKeys(t)}},be=class extends re{constructor(t=!1){super(!0,t)}set(t,n){return!0}deleteProperty(t,n){return!0}},Jt=new _e,qt=new be;var ve=e=>e,ee=e=>Reflect.getPrototypeOf(e);function Wt(e,t,n){return function(...i){let r=this.__v_raw,s=m(r),o=F(s),l=e==="entries"||e===Symbol.iterator&&o,u=e==="keys"&&o,h=r[e](...i),c=n?ve:t?k:x;return!t&&_(s,"iterate",u?Se:P),de(Object.create(h),{next(){let{value:f,done:d}=h.next();return d?{value:f,done:d}:{value:l?[c(f[0]),c(f[1])]:c(f),done:d}}})}}function te(e){return function(...t){return e==="delete"?!1:e==="clear"?void 0:this}}function Kt(e,t){let n={get(r){let s=this.__v_raw,o=m(s),l=m(r);e||(O(r,l)&&_(o,"get",r),_(o,"get",l));let{has:u}=ee(o),h=t?ve:e?k:x;if(u.call(o,r))return h(s.get(r));if(u.call(o,l))return h(s.get(l));s!==o&&s.get(r)},get size(){let r=this.__v_raw;return!e&&_(m(r),"iterate",P),r.size},has(r){let s=this.__v_raw,o=m(s),l=m(r);return e||(O(r,l)&&_(o,"has",r),_(o,"has",l)),r===l?s.has(r):s.has(r)||s.has(l)},forEach(r,s){let o=this,l=o.__v_raw,u=m(l),h=t?ve:e?k:x;return!e&&_(u,"iterate",P),l.forEach((c,f)=>r.call(s,h(c),h(f),o))}};return de(n,e?{add:te("add"),set:te("set"),delete:te("delete"),clear:te("clear")}:{add(r){let s=m(this),o=ee(s),l=m(r),u=!t&&!$(r)&&!A(r)?l:r;return o.has.call(s,u)||O(r,u)&&o.has.call(s,r)||O(l,u)&&o.has.call(s,l)||(s.add(u),w(s,"add",u,u)),this},set(r,s){!t&&!$(s)&&!A(s)&&(s=m(s));let o=m(this),{has:l,get:u}=ee(o),h=l.call(o,r);h||(r=m(r),h=l.call(o,r));let c=u.call(o,r);return o.set(r,s),h?O(s,c)&&w(o,"set",r,s,c):w(o,"add",r,s),this},delete(r){let s=m(this),{has:o,get:l}=ee(s),u=o.call(s,r);u||(r=m(r),u=o.call(s,r));let h=l?l.call(s,r):void 0,c=s.delete(r);return u&&w(s,"delete",r,void 0,h),c},clear(){let r=m(this),s=r.size!==0,o=void 0,l=r.clear();return s&&w(r,"clear",void 0,void 0,o),l}}),["keys","values","entries",Symbol.iterator].forEach(r=>{n[r]=Wt(r,e,t)}),n}function rt(e,t){let n=Kt(e,t);return(i,r,s)=>r==="__v_isReactive"?!e:r==="__v_isReadonly"?e:r==="__v_isShallow"?t:r==="__v_raw"?i:Reflect.get(Z(n,r)&&r in i?n:i,r,s)}var zt={get:rt(!1,!1)};var Bt={get:rt(!0,!1)};var it=new WeakMap,Yt=new WeakMap,st=new WeakMap,Xt=new WeakMap;function Zt(e){switch(e){case"Object":case"Array":return 1;case"Map":case"Set":case"WeakMap":case"WeakSet":return 2;default:return 0}}function ie(e){return A(e)?e:ot(e,!1,Jt,zt,it)}function Ee(e){return ot(e,!0,qt,Bt,st)}function ot(e,t,n,i,r){if(!C(e)||e.__v_raw&&!(t&&e.__v_isReactive)||e.__v_skip||!Object.isExtensible(e))return e;let s=r.get(e);if(s)return s;let o=Zt(Ke(e));if(o===0)return e;let l=new Proxy(e,o===2?i:n);return r.set(e,l),l}function Ae(e){return A(e)?Ae(e.__v_raw):!!(e&&e.__v_isReactive)}function A(e){return!!(e&&e.__v_isReadonly)}function $(e){return!!(e&&e.__v_isShallow)}function Qt(e){return e?!!e.__v_raw:!1}function m(e){let t=e&&e.__v_raw;return t?m(t):e}var x=e=>C(e)?ie(e):e,k=e=>C(e)?Ee(e):e;function J(e){return e?e.__v_isRef===!0:!1}var Te=class{constructor(t,n,i){this.fn=t,this.setter=n,this._value=void 0,this.dep=new ne(this),this.__v_isRef=!0,this.deps=void 0,this.depsTail=void 0,this.flags=16,this.globalVersion=q-1,this.next=void 0,this.effect=this,this.__v_isReadonly=!n,this.isSSR=i}notify(){if(this.flags|=16,!(this.flags&8)&&S!==this)return Dt(this,!0),!0}get value(){let t=this.dep.track();return Xe(this),t&&(t.version=this.dep.version),this._value}set value(t){this.setter&&this.setter(t)}};function K(e,t,n=!1){let i,r;return qe(e)?i=e:(i=e.get,r=e.set),new Te(i,r,n)}var en=["char","skill","bag","map","codex","evo","rank","quest","pvp","boss","cock","expedition","guild","rocket","genesis"];function at(){let e=ie({screen:"boot",activeTab:"char",player:null,auth:{username:null,loggedIn:!1},net:{inFlight:!1,latencyMs:0,okCount:0,failCount:0,lastError:"",lastSyncAt:0},poll:{intervalMs:5e3,running:!1,tickCount:0,lastGapMs:0},ui:{notice:"",fps:0}}),t=K(()=>e.player&&typeof e.player.level=="number"?e.player.level:0),n=K(()=>e.player?e.player.charName||e.player.username||"冒险者":e.auth.username||"未登录"),i=K(()=>e.player&&e.player.gold||0),r=K(()=>e.net.lastSyncAt?Math.max(0,Math.floor((Date.now()-e.net.lastSyncAt)/1e3)):-1);function s(p){e.screen=p}function o(p){en.indexOf(p)!==-1&&(e.activeTab=p)}function l(p){e.ui.notice=p||""}function u(p){let g=p||null;e.auth.username=g,e.auth.loggedIn=!!g,g&&(e.screen="game")}function h(){e.auth.username=null,e.auth.loggedIn=!1,e.player=null,e.screen="login",e.poll.running=!1}function c(p){e.player=p||null,p&&(e.net.lastSyncAt=Date.now())}function f(){e.net.inFlight=!0}function d(p,g){e.net.inFlight=!1,e.net.latencyMs=g,e.poll.tickCount+=1,p&&p.success?(e.net.okCount+=1,e.net.lastError=""):(e.net.failCount+=1,e.net.lastError=p&&p.message||"同步失败")}return{state:e,level:t,displayName:n,gold:i,syncAgeSeconds:r,setScreen:s,setTab:o,setNotice:l,markAuth:u,markLogout:h,setPlayer:c,markSyncStart:f,markSyncEnd:d}}function lt(){if(typeof wx=="undefined"||typeof wx.createCanvas!="function")throw new Error("[canvas] 需要在微信小游戏容器中运行（wx.createCanvas 不可用）");let e=wx.createCanvas(),t=e.getContext("2d"),n={canvas:e,ctx:t,width:0,height:0,dpr:1,safeTop:20,resize:i};function i(){let r=tn(),s=Math.min(r.pixelRatio||1,2),o=r.windowWidth||375,l=r.windowHeight||667;n.width=o,n.height=l,n.dpr=s,n.safeTop=r.safeArea&&r.safeArea.top||20,e.width=Math.floor(o*s),e.height=Math.floor(l*s),typeof t.setTransform=="function"&&t.setTransform(1,0,0,1,0,0),t.scale(s,s)}return i(),n}function tn(){try{return typeof wx.getWindowInfo=="function"?wx.getWindowInfo():wx.getSystemInfoSync()}catch(e){return{windowWidth:375,windowHeight:667,pixelRatio:2}}}var nn="#0b1020",rn="#161d33",sn="rgba(23, 31, 54, 0.85)",on="rgba(120, 150, 255, 0.22)",ct="#e8ecff",L="#8e9bc4",an="#7aa2ff",ln="#5fd6a5",cn="#ffb86b",un="#ff7a90";function ft({surface:e,store:t}){let n=0,i=0;function r(c){let f=e.ctx,d=e.width,p=e.height,g=16,y=e.safeTop+12,b=Math.min(Math.max(d/375,.9),1.25);s(f,d,p,y),o(f,d,y,g,b,c),l(f,d,y+58*b,g,b),u(f,d,p,g,b),h(c)}function s(c,f,d,p){let g=c.createLinearGradient(0,0,0,d);g.addColorStop(0,nn),g.addColorStop(1,rn),c.fillStyle=g,c.fillRect(0,0,f,d),c.strokeStyle="rgba(122, 162, 255, 0.06)",c.lineWidth=1;for(let y=p;y<d;y+=56)c.beginPath(),c.moveTo(0,y),c.lineTo(f,y),c.stroke()}function o(c,f,d,p,g,y){c.textBaseline="top",c.fillStyle=ct,c.font=`bold ${Math.round(20*g)}px sans-serif`,c.fillText("费兰德世界 · 小游戏 M0",p,d);let b=.45+Math.abs(Math.sin(y/500))*.55,V=t.state.net.lastError==="";c.fillStyle=V?`rgba(95, 214, 165, ${b})`:`rgba(255, 122, 144, ${b})`,c.beginPath(),c.arc(f-p-6,d+10*g,5*g,0,Math.PI*2),c.fill(),c.fillStyle=L,c.font=`${Math.round(12*g)}px sans-serif`,c.fillText(`${t.state.screen} · ${t.state.activeTab}`,p,d+30*g)}function l(c,f,d,p,g){let y=p,b=f-p*2,V=30*g,Re=[["玩家",`${t.displayName.value}  Lv.${t.level.value}`,ct],["金币",String(t.gold.value),cn],["轮询",fn(t.state),t.state.poll.running?ln:L],["延迟",`${t.state.net.latencyMs} ms · 成功 ${t.state.net.okCount} / 失败 ${t.state.net.failCount}`,L],["上次同步",pn(t.syncAgeSeconds.value),L],["帧率",`${t.state.ui.fps} fps（绘制上限 30）`,L]],oe=Re.length*V+20*g;c.fillStyle=sn,c.fillRect(y,d,b,oe),c.strokeStyle=on,c.lineWidth=1,c.strokeRect(y+.5,d+.5,b-1,oe-1),c.textBaseline="middle",Re.forEach((ae,bt)=>{let $e=d+10*g+V*bt+V/2;c.font=`${Math.round(12*g)}px sans-serif`,c.fillStyle=L,c.fillText(ae[0],y+12*g,$e),c.font=`${Math.round(13*g)}px sans-serif`,c.fillStyle=ae[2],c.fillText(ut(c,ae[1],b-92*g),y+78*g,$e)});let _t=d+oe+16*g,Pe=t.state.net.lastError||t.state.ui.notice;Pe&&(c.textBaseline="top",c.font=`${Math.round(12*g)}px sans-serif`,c.fillStyle=t.state.net.lastError?un:an,c.fillText(ut(c,Pe,b),y,_t))}function u(c,f,d,p,g){let y=d-p-14*g;c.textBaseline="top",c.font=`${Math.round(11*g)}px sans-serif`,c.fillStyle="rgba(142, 155, 196, 0.7)",c.fillText("单 canvas · @vue/reactivity 状态层 · M1 起接入登录与业务视图",p,y)}function h(c){if(!i){i=c,n=0;return}n+=1;let f=c-i;f>=500&&(t.state.ui.fps=Math.round(n*1e3/f),n=0,i=c)}return{draw:r}}function fn(e){return e.auth.loggedIn?e.poll.running?`每 ${e.poll.intervalMs/1e3}s · 第 ${e.poll.tickCount} 次 · 后台切回补 ${Math.round(e.poll.lastGapMs/1e3)}s`:"已暂停":"未登录 · 不发请求"}function pn(e){return e<0?"尚未同步":e<60?`${e}s 前`:`${Math.floor(e/60)}m 前`}function ut(e,t,n){let i=String(t==null?"":t);if(e.measureText(i).width<=n)return i;let r=i;for(;r.length>1&&e.measureText(`${r}…`).width>n;)r=r.slice(0,-1);return`${r}…`}function pt({store:e,api:t,intervalMs:n}){let i=n||e.state.poll.intervalMs,r=null,s=0;async function o(){let f=e.state.auth.username;if(!f){u();return}if(e.state.net.inFlight)return;e.markSyncStart();let d=Date.now(),p=null;try{p=await t.getPlayerLight(f)}catch(y){p={success:!1,message:y&&y.message||"同步异常"}}let g=Date.now()-d;if(e.markSyncEnd(p,g),p&&p.success){let y=p.data&&p.data.player||p.player;y&&e.setPlayer(y)}}function l(){if(e.state.auth.username){if(r){o();return}e.state.poll.running=!0,r=setInterval(()=>{o()},i),o()}}function u(){r&&clearInterval(r),r=null,e.state.poll.running=!1}function h(){s=Date.now(),u()}function c(){if(!s)return;if(!e.state.auth.username){s=0;return}let f=Date.now()-s;s=0,e.state.poll.lastGapMs=f,l()}return{start:l,stop:u,onHide:h,onShow:c,tick:o}}var dn=z();Me(le);var T=at(),se=pt({store:T,api:Je});Ge(()=>{se.stop(),T.markLogout(),T.setNotice("登录状态已过期，请重新登录")});var gt=He(),dt=je();gt&&dt?(T.markAuth(dt),T.setScreen("game")):(T.setScreen("login"),T.setNotice("M0 骨架：登录链路（wx.login / 账号登录）在 M1 接入"));var mt=lt(),hn=ft({surface:mt,store:T}),yt=typeof requestAnimationFrame=="function"?requestAnimationFrame:e=>setTimeout(()=>e(Date.now()),16),xe=!0,ht=0;function St(e){if(yt(St),!xe)return;let t=typeof e=="number"?e:Date.now();t-ht<33||(ht=t,hn.draw(t))}yt(St);typeof wx!="undefined"&&(typeof wx.onWindowResize=="function"&&wx.onWindowResize(()=>mt.resize()),typeof wx.onHide=="function"&&wx.onHide(()=>{xe=!1,se.onHide()}),typeof wx.onShow=="function"&&wx.onShow(()=>{xe=!0,se.onShow()}));T.state.screen==="game"&&se.start();console.log(`[minigame] boot env=${dn} api=${B()} token=${gt?"yes":"no"}`);
+diff --git a/miniapp/game.json b/miniapp/game.json
+new file mode 100644
+index 0000000..dd4b5cb
+--- /dev/null
++++ b/miniapp/game.json
+@@ -0,0 +1,10 @@
++{
++  "deviceOrientation": "portrait",
++  "showStatusBar": false,
++  "networkTimeout": {
++    "request": 15000,
++    "connectSocket": 15000,
++    "uploadFile": 15000,
++    "downloadFile": 15000
++  }
++}
+diff --git a/miniapp/package-lock.json b/miniapp/package-lock.json
+new file mode 100644
+index 0000000..24b97c1
+--- /dev/null
++++ b/miniapp/package-lock.json
+@@ -0,0 +1,517 @@
++{
++  "name": "feiland-minigame",
++  "version": "0.1.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "feiland-minigame",
++      "version": "0.1.0",
++      "dependencies": {
++        "@vue/reactivity": "^3.5.47"
++      },
++      "devDependencies": {
++        "esbuild": "^0.28.2"
++      }
++    },
++    "node_modules/@esbuild/aix-ppc64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz",
++      "integrity": "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==",
++      "cpu": [
++        "ppc64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "aix"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-arm": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz",
++      "integrity": "sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==",
++      "cpu": [
++        "arm"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz",
++      "integrity": "sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz",
++      "integrity": "sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/darwin-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz",
++      "integrity": "sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/darwin-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz",
++      "integrity": "sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/freebsd-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz",
++      "integrity": "sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/freebsd-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz",
++      "integrity": "sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-arm": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz",
++      "integrity": "sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==",
++      "cpu": [
++        "arm"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz",
++      "integrity": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-ia32": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz",
++      "integrity": "sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==",
++      "cpu": [
++        "ia32"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-loong64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz",
++      "integrity": "sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==",
++      "cpu": [
++        "loong64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-mips64el": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
++      "integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
++      "cpu": [
++        "mips64el"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-ppc64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz",
++      "integrity": "sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==",
++      "cpu": [
++        "ppc64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-riscv64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz",
++      "integrity": "sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==",
++      "cpu": [
++        "riscv64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-s390x": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz",
++      "integrity": "sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==",
++      "cpu": [
++        "s390x"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
++      "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/netbsd-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz",
++      "integrity": "sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "netbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/netbsd-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz",
++      "integrity": "sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "netbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openbsd-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz",
++      "integrity": "sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openbsd-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz",
++      "integrity": "sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openharmony-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz",
++      "integrity": "sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openharmony"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/sunos-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz",
++      "integrity": "sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "sunos"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-arm64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz",
++      "integrity": "sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-ia32": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz",
++      "integrity": "sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==",
++      "cpu": [
++        "ia32"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-x64": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz",
++      "integrity": "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@vue/reactivity": {
++      "version": "3.5.47",
++      "resolved": "https://registry.npmmirror.com/@vue/reactivity/-/reactivity-3.5.47.tgz",
++      "integrity": "sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==",
++      "license": "MIT",
++      "dependencies": {
++        "@vue/shared": "3.5.47"
++      }
++    },
++    "node_modules/@vue/shared": {
++      "version": "3.5.47",
++      "resolved": "https://registry.npmmirror.com/@vue/shared/-/shared-3.5.47.tgz",
++      "integrity": "sha512-MrIBiAoWPEs9NBg2ZElTghaUMDfpVL+Zbogw31saY9vmHXShBncOAUzuYkAVASRWB3AsDhgCcn8L9LDG7Lez2Q==",
++      "license": "MIT"
++    },
++    "node_modules/esbuild": {
++      "version": "0.28.2",
++      "resolved": "https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz",
++      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
++      "dev": true,
++      "hasInstallScript": true,
++      "license": "MIT",
++      "bin": {
++        "esbuild": "bin/esbuild"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "optionalDependencies": {
++        "@esbuild/aix-ppc64": "0.28.2",
++        "@esbuild/android-arm": "0.28.2",
++        "@esbuild/android-arm64": "0.28.2",
++        "@esbuild/android-x64": "0.28.2",
++        "@esbuild/darwin-arm64": "0.28.2",
++        "@esbuild/darwin-x64": "0.28.2",
++        "@esbuild/freebsd-arm64": "0.28.2",
++        "@esbuild/freebsd-x64": "0.28.2",
++        "@esbuild/linux-arm": "0.28.2",
++        "@esbuild/linux-arm64": "0.28.2",
++        "@esbuild/linux-ia32": "0.28.2",
++        "@esbuild/linux-loong64": "0.28.2",
++        "@esbuild/linux-mips64el": "0.28.2",
++        "@esbuild/linux-ppc64": "0.28.2",
++        "@esbuild/linux-riscv64": "0.28.2",
++        "@esbuild/linux-s390x": "0.28.2",
++        "@esbuild/linux-x64": "0.28.2",
++        "@esbuild/netbsd-arm64": "0.28.2",
++        "@esbuild/netbsd-x64": "0.28.2",
++        "@esbuild/openbsd-arm64": "0.28.2",
++        "@esbuild/openbsd-x64": "0.28.2",
++        "@esbuild/openharmony-arm64": "0.28.2",
++        "@esbuild/sunos-x64": "0.28.2",
++        "@esbuild/win32-arm64": "0.28.2",
++        "@esbuild/win32-ia32": "0.28.2",
++        "@esbuild/win32-x64": "0.28.2"
++      }
++    }
++  }
++}
+diff --git a/miniapp/package.json b/miniapp/package.json
+new file mode 100644
+index 0000000..f265439
+--- /dev/null
++++ b/miniapp/package.json
+@@ -0,0 +1,17 @@
++{
++  "name": "feiland-minigame",
++  "version": "0.1.0",
++  "private": true,
++  "description": "费兰德世界 · 微信小游戏端（M0 骨架）",
++  "scripts": {
++    "build": "node scripts/build.mjs",
++    "contract": "node scripts/contract-diff.mjs",
++    "check": "npm run contract && npm run build"
++  },
++  "dependencies": {
++    "@vue/reactivity": "^3.5.47"
++  },
++  "devDependencies": {
++    "esbuild": "^0.28.2"
++  }
++}
+diff --git a/miniapp/project.config.json b/miniapp/project.config.json
+new file mode 100644
+index 0000000..6a2c411
+--- /dev/null
++++ b/miniapp/project.config.json
+@@ -0,0 +1,45 @@
++{
++  "description": "费兰德世界 · 微信小游戏端（M0 骨架）",
++  "projectname": "feiland-minigame",
++  "appid": "touristappid",
++  "compileType": "game",
++  "libVersion": "3.6.5",
++  "setting": {
++    "es6": true,
++    "enhance": true,
++    "minified": false,
++    "urlCheck": false,
++    "postcss": false,
++    "uploadWithSourceMap": true,
++    "babelSetting": {
++      "ignore": [],
++      "disablePlugins": [],
++      "outputPath": ""
++    }
++  },
++  "packOptions": {
++    "ignore": [
++      {
++        "type": "folder",
++        "value": "src"
++      },
++      {
++        "type": "folder",
++        "value": "scripts"
++      },
++      {
++        "type": "folder",
++        "value": "node_modules"
++      },
++      {
++        "type": "file",
++        "value": "package.json"
++      },
++      {
++        "type": "file",
++        "value": "package-lock.json"
++      }
++    ]
++  },
++  "condition": {}
++}
+diff --git a/miniapp/scripts/build.mjs b/miniapp/scripts/build.mjs
+new file mode 100644
+index 0000000..9d4a63b
+--- /dev/null
++++ b/miniapp/scripts/build.mjs
+@@ -0,0 +1,36 @@
++#!/usr/bin/env node
++// 构建：src/main.js（ESM）→ game.js（CommonJS 单文件）
++// 小游戏运行时只保证 CommonJS，且 @vue/reactivity 的包入口带 process.env，
++// 因此用 esbuild 统一打包并注入 NODE_ENV=production。
++// 用法：node scripts/build.mjs（在 miniapp/ 下执行 npm run build）
++
++import { build } from 'esbuild'
++import fs from 'node:fs'
++import path from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
++const outfile = path.join(root, 'game.js')
++
++await build({
++  absWorkingDir: root,
++  entryPoints: ['src/main.js'],
++  outfile,
++  bundle: true,
++  format: 'cjs',
++  platform: 'browser',
++  target: ['es2017'],
++  minify: true,
++  legalComments: 'inline',
++  charset: 'utf8',
++  define: {
++    'process.env.NODE_ENV': '"production"'
++  },
++  banner: {
++    js: '// 自动生成文件：源码在 miniapp/src/，修改后请执行 npm run build（勿直接编辑）。'
++  },
++  logLevel: 'warning'
++})
++
++const bytes = fs.statSync(outfile).size
++console.log(`[build] game.js 已生成：${(bytes / 1024).toFixed(1)} KB`)
+diff --git a/miniapp/scripts/contract-diff.mjs b/miniapp/scripts/contract-diff.mjs
+new file mode 100644
+index 0000000..03a6df2
+--- /dev/null
++++ b/miniapp/scripts/contract-diff.mjs
+@@ -0,0 +1,280 @@
++#!/usr/bin/env node
++// API 契约 diff：client/src/api.js（Web 端） vs miniapp/src/shared/api.js（小游戏端）
++// 对比内容：
++//   1. 默认导出的方法名集合（缺失 / 多余）
++//   2. 每个方法首个 request() 调用的 URL 模板（逐字比较，仅折叠空白）
++//   3. HTTP 方法（GET/POST/DELETE ...）
++// 发现任何漂移即以非 0 退出码结束，可直接在 CI 中运行：
++//   node miniapp/scripts/contract-diff.mjs
++// 说明：纯静态解析，不执行两份源码，不依赖 node_modules。
++
++import fs from 'node:fs'
++import path from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++const here = path.dirname(fileURLToPath(import.meta.url))
++const WEB_API = path.resolve(here, '../../client/src/api.js')
++const MINI_API = path.resolve(here, '../src/shared/api.js')
++
++// ---------- 词法辅助 ----------
++
++function skipString(src, i) {
++  const quote = src[i]
++  i += 1
++  while (i < src.length) {
++    const c = src[i]
++    if (c === '\\') {
++      i += 2
++      continue
++    }
++    if (quote === '`' && c === '$' && src[i + 1] === '{') {
++      const close = findMatching(src, i + 1)
++      if (close === -1) return src.length
++      i = close + 1
++      continue
++    }
++    if (c === quote) return i + 1
++    i += 1
++  }
++  return i
++}
++
++function skipTrivia(src, i) {
++  while (i < src.length) {
++    const c = src[i]
++    if (c === ' ' || c === '\t' || c === '\n' || c === '\r') {
++      i += 1
++      continue
++    }
++    if (c === '/' && src[i + 1] === '/') {
++      const nl = src.indexOf('\n', i)
++      i = nl === -1 ? src.length : nl + 1
++      continue
++    }
++    if (c === '/' && src[i + 1] === '*') {
++      const end = src.indexOf('*/', i + 2)
++      i = end === -1 ? src.length : end + 2
++      continue
++    }
++    break
++  }
++  return i
++}
++
++const CLOSERS = { '(': ')', '{': '}', '[': ']' }
++
++function findMatching(src, openIndex) {
++  const stack = [CLOSERS[src[openIndex]]]
++  if (!stack[0]) return -1
++  let i = openIndex + 1
++  while (i < src.length) {
++    const c = src[i]
++    if (c === "'" || c === '"' || c === '`') {
++      i = skipString(src, i)
++      continue
++    }
++    if (c === '/' && (src[i + 1] === '/' || src[i + 1] === '*')) {
++      i = skipTrivia(src, i)
++      continue
++    }
++    if (CLOSERS[c]) {
++      stack.push(CLOSERS[c])
++      i += 1
++      continue
++    }
++    if (c === ')' || c === '}' || c === ']') {
++      if (stack[stack.length - 1] === c) {
++        stack.pop()
++        if (!stack.length) return i
++      }
++      i += 1
++      continue
++    }
++    i += 1
++  }
++  return -1
++}
++
++function splitTopLevel(text) {
++  const args = []
++  let depth = 0
++  let start = 0
++  let i = 0
++  while (i < text.length) {
++    const c = text[i]
++    if (c === "'" || c === '"' || c === '`') {
++      i = skipString(text, i)
++      continue
++    }
++    if (c === '(' || c === '{' || c === '[') {
++      depth += 1
++      i += 1
++      continue
++    }
++    if (c === ')' || c === '}' || c === ']') {
++      depth = Math.max(0, depth - 1)
++      i += 1
++      continue
++    }
++    if (c === ',' && depth === 0) {
++      args.push(text.slice(start, i))
++      start = i + 1
++    }
++    i += 1
++  }
++  args.push(text.slice(start))
++  return args
++}
++
++// ---------- 解析 ----------
++
++function findRequestCall(snippet) {
++  let i = 0
++  while (i < snippet.length) {
++    const c = snippet[i]
++    if (c === "'" || c === '"' || c === '`') {
++      i = skipString(snippet, i)
++      continue
++    }
++    if (c === '/' && (snippet[i + 1] === '/' || snippet[i + 1] === '*')) {
++      i = skipTrivia(snippet, i)
++      continue
++    }
++    if (/[A-Za-z_$]/.test(c)) {
++      let j = i
++      while (j < snippet.length && /[A-Za-z0-9_$]/.test(snippet[j])) j += 1
++      const word = snippet.slice(i, j)
++      const k = skipTrivia(snippet, j)
++      if (word === 'request' && snippet[k] === '(') {
++        const close = findMatching(snippet, k)
++        if (close === -1) return null
++        return { argsText: snippet.slice(k + 1, close) }
++      }
++      i = j
++      continue
++    }
++    i += 1
++  }
++  return null
++}
++
++function normalizeUrl(expr) {
++  let text = String(expr || '').trim()
++  if (!text) return null
++  const first = text[0]
++  const last = text[text.length - 1]
++  if ((first === '`' && last === '`') || ((first === "'" || first === '"') && last === first)) {
++    text = text.slice(1, -1)
++  }
++  return text.replace(/\s+/g, ' ').trim()
++}
++
++function analyzeMethod(snippet) {
++  const call = findRequestCall(snippet)
++  if (!call) return { url: null, httpMethod: null }
++  const args = splitTopLevel(call.argsText)
++  const url = normalizeUrl(args[0])
++  const methodMatch = /method\s*:\s*['"]([A-Za-z]+)['"]/.exec(call.argsText)
++  return { url, httpMethod: methodMatch ? methodMatch[1].toUpperCase() : 'GET' }
++}
++
++function parseMethods(body) {
++  const methods = new Map()
++  let i = 0
++  while (i < body.length) {
++    i = skipTrivia(body, i)
++    if (i >= body.length) break
++    if (body[i] === ',') {
++      i += 1
++      continue
++    }
++    // 对象字面量方法：async? name(params) { ... }
++    const match = /^(async\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/.exec(body.slice(i))
++    if (!match) {
++      const next = body.indexOf(',', i)
++      i = next === -1 ? body.length : next + 1
++      continue
++    }
++    const name = match[2]
++    const parenOpen = i + match[0].length - 1
++    const parenClose = findMatching(body, parenOpen)
++    if (parenClose === -1) throw new Error(`方法 ${name} 的参数括号未闭合`)
++    const braceOpen = skipTrivia(body, parenClose + 1)
++    if (body[braceOpen] !== '{') {
++      i = parenClose + 1
++      continue
++    }
++    const braceClose = findMatching(body, braceOpen)
++    if (braceClose === -1) throw new Error(`方法 ${name} 的函数体未闭合`)
++    if (methods.has(name)) throw new Error(`默认导出存在重复方法：${name}`)
++    methods.set(name, analyzeMethod(body.slice(braceOpen + 1, braceClose)))
++    i = braceClose + 1
++  }
++  return methods
++}
++
++function parseApiFile(file) {
++  const src = fs.readFileSync(file, 'utf8')
++  const marker = 'export default {'
++  const at = src.indexOf(marker)
++  if (at === -1) throw new Error(`${file} 中未找到 "${marker}"`)
++  const braceOpen = at + marker.length - 1
++  const braceClose = findMatching(src, braceOpen)
++  if (braceClose === -1) throw new Error(`${file} 默认导出对象未闭合`)
++  return parseMethods(src.slice(braceOpen + 1, braceClose))
++}
++
++// ---------- 对比 ----------
++
++let problems = 0
++
++function report(message) {
++  problems += 1
++  console.error(message)
++}
++
++try {
++  const web = parseApiFile(WEB_API)
++  const mini = parseApiFile(MINI_API)
++
++  console.log(`契约源：${path.relative(process.cwd(), WEB_API)}（${web.size} 个方法）`)
++  console.log(`契约端：${path.relative(process.cwd(), MINI_API)}（${mini.size} 个方法）`)
++
++  for (const [name, spec] of web) {
++    if (!spec.url) report(`✗ 解析失败：Web 端 ${name} 未找到 request() URL`)
++  }
++  for (const [name, spec] of mini) {
++    if (!spec.url) report(`✗ 解析失败：小游戏端 ${name} 未找到 request() URL`)
++  }
++
++  for (const name of web.keys()) {
++    if (!mini.has(name)) report(`✗ 小游戏端缺失方法：${name}`)
++  }
++  for (const name of mini.keys()) {
++    if (!web.has(name)) report(`✗ 小游戏端多出方法：${name}`)
++  }
++
++  for (const [name, a] of web) {
++    if (!mini.has(name)) continue
++    const b = mini.get(name)
++    if (a.url !== b.url) {
++      report(`✗ URL 模板漂移：${name}\n    Web 端 : ${a.url}\n    小游戏 : ${b.url}`)
++    }
++    if (a.httpMethod !== b.httpMethod) {
++      report(`✗ HTTP 方法漂移：${name}（Web ${a.httpMethod} / 小游戏 ${b.httpMethod}）`)
++    }
++  }
++
++  if (web.size === 0 || mini.size === 0) {
++    report('✗ 解析结果为空，脚本可能失效，拒绝通过')
++  }
++
++  if (problems > 0) {
++    console.error(`\n契约检查失败：共 ${problems} 处漂移。`)
++    process.exit(1)
++  }
++  console.log(`\n✓ 契约一致：方法名、URL 模板、HTTP 方法均未漂移。`)
++} catch (e) {
++  console.error(`契约检查异常：${e && e.message}`)
++  process.exit(1)
++}
+diff --git a/miniapp/src/core/canvas.js b/miniapp/src/core/canvas.js
+new file mode 100644
+index 0000000..950a44e
+--- /dev/null
++++ b/miniapp/src/core/canvas.js
+@@ -0,0 +1,52 @@
++// 渲染表面 · 单个上屏 canvas
++// 小游戏里第一次 wx.createCanvas() 返回的就是屏幕上那张画布，
++// 后续如需离屏画布才会再创建——M0 只保留这一张，避免额外显存。
++
++export function createSurface() {
++  if (typeof wx === 'undefined' || typeof wx.createCanvas !== 'function') {
++    throw new Error('[canvas] 需要在微信小游戏容器中运行（wx.createCanvas 不可用）')
++  }
++  const canvas = wx.createCanvas()
++  const ctx = canvas.getContext('2d')
++
++  const surface = {
++    canvas,
++    ctx,
++    width: 0,
++    height: 0,
++    dpr: 1,
++    safeTop: 20,
++    resize
++  }
++
++  function resize() {
++    const info = readWindowInfo()
++    // 低端机把像素比封顶 2x，避免 3x 屏上的填充率压力
++    const dpr = Math.min(info.pixelRatio || 1, 2)
++    const width = info.windowWidth || 375
++    const height = info.windowHeight || 667
++
++    surface.width = width
++    surface.height = height
++    surface.dpr = dpr
++    surface.safeTop = (info.safeArea && info.safeArea.top) || 20
++
++    canvas.width = Math.floor(width * dpr)
++    canvas.height = Math.floor(height * dpr)
++    // 重新设置物理尺寸会重置变换矩阵，这里按 dpr 重新缩放，绘制代码统一用逻辑像素
++    if (typeof ctx.setTransform === 'function') ctx.setTransform(1, 0, 0, 1, 0, 0)
++    ctx.scale(dpr, dpr)
++  }
++
++  resize()
++  return surface
++}
++
++function readWindowInfo() {
++  try {
++    if (typeof wx.getWindowInfo === 'function') return wx.getWindowInfo()
++    return wx.getSystemInfoSync()
++  } catch (_) {
++    return { windowWidth: 375, windowHeight: 667, pixelRatio: 2 }
++  }
++}
+diff --git a/miniapp/src/core/poller.js b/miniapp/src/core/poller.js
+new file mode 100644
+index 0000000..a59ce31
+--- /dev/null
++++ b/miniapp/src/core/poller.js
+@@ -0,0 +1,74 @@
++// 轮询调度 · 5 秒同步（对齐 Web 端 App.vue）
++// 三个约束：
++//   1. 同一时刻只允许一个请求在途（inFlight 去重）；
++//   2. 切后台立即停表，回到前台马上补一次（后端按 lastTick 结算，不依赖前端心跳）；
++//   3. 401 / 未登录时不再发起请求，交给统一回调跳登录态。
++
++export function createPoller({ store, api, intervalMs }) {
++  const period = intervalMs || store.state.poll.intervalMs
++  let timer = null
++  let hiddenAt = 0
++
++  async function tick() {
++    const username = store.state.auth.username
++    if (!username) {
++      stop()
++      return
++    }
++    if (store.state.net.inFlight) return
++
++    store.markSyncStart()
++    const startedAt = Date.now()
++    let result = null
++    try {
++      result = await api.getPlayerLight(username)
++    } catch (e) {
++      result = { success: false, message: (e && e.message) || '同步异常' }
++    }
++    const latency = Date.now() - startedAt
++
++    store.markSyncEnd(result, latency)
++    if (result && result.success) {
++      const player = (result.data && result.data.player) || result.player
++      if (player) store.setPlayer(player)
++    }
++  }
++
++  function start() {
++    if (!store.state.auth.username) return
++    if (timer) {
++      // 已在跑：仍然立即补一次（切回前台时用），inFlight 会去重
++      tick()
++      return
++    }
++    store.state.poll.running = true
++    timer = setInterval(() => { tick() }, period)
++    tick()
++  }
++
++  function stop() {
++    if (timer) clearInterval(timer)
++    timer = null
++    store.state.poll.running = false
++  }
++
++  function onHide() {
++    hiddenAt = Date.now()
++    stop()
++  }
++
++  function onShow() {
++    // 首次启动不是「切回」，由入口统一 start，避免重复拉取
++    if (!hiddenAt) return
++    if (!store.state.auth.username) {
++      hiddenAt = 0
++      return
++    }
++    const gap = Date.now() - hiddenAt
++    hiddenAt = 0
++    store.state.poll.lastGapMs = gap
++    start()
++  }
++
++  return { start, stop, onHide, onShow, tick }
++}
+diff --git a/miniapp/src/core/renderer.js b/miniapp/src/core/renderer.js
+new file mode 100644
+index 0000000..5b0ad38
+--- /dev/null
++++ b/miniapp/src/core/renderer.js
+@@ -0,0 +1,159 @@
++// 渲染器 · 单 canvas 2D 占位画面
++// M0 只负责证明「状态 → 画面」链路：读 @vue/reactivity 的 state/computed 并绘制。
++// 13 个业务 View 的 UI 在后续里程碑按分包/场景拆分，不在这里堆逻辑。
++
++const BG_TOP = '#0b1020'
++const BG_BOTTOM = '#161d33'
++const CARD = 'rgba(23, 31, 54, 0.85)'
++const BORDER = 'rgba(120, 150, 255, 0.22)'
++const TEXT = '#e8ecff'
++const MUTED = '#8e9bc4'
++const ACCENT = '#7aa2ff'
++const OK = '#5fd6a5'
++const WARN = '#ffb86b'
++const ERR = '#ff7a90'
++
++export function createRenderer({ surface, store }) {
++  let fpsFrames = 0
++  let fpsWindowStart = 0
++
++  function draw(now) {
++    const ctx = surface.ctx
++    const w = surface.width
++    const h = surface.height
++    const pad = 16
++    const top = surface.safeTop + 12
++    const scale = Math.min(Math.max(w / 375, 0.9), 1.25)
++
++    drawBackground(ctx, w, h, top)
++    drawHeader(ctx, w, top, pad, scale, now)
++    drawStatusCard(ctx, w, top + 58 * scale, pad, scale)
++    drawFooter(ctx, w, h, pad, scale)
++    trackFps(now)
++  }
++
++  function drawBackground(ctx, w, h, top) {
++    const bg = ctx.createLinearGradient(0, 0, 0, h)
++    bg.addColorStop(0, BG_TOP)
++    bg.addColorStop(1, BG_BOTTOM)
++    ctx.fillStyle = bg
++    ctx.fillRect(0, 0, w, h)
++
++    ctx.strokeStyle = 'rgba(122, 162, 255, 0.06)'
++    ctx.lineWidth = 1
++    for (let y = top; y < h; y += 56) {
++      ctx.beginPath()
++      ctx.moveTo(0, y)
++      ctx.lineTo(w, y)
++      ctx.stroke()
++    }
++  }
++
++  function drawHeader(ctx, w, top, pad, scale, now) {
++    ctx.textBaseline = 'top'
++    ctx.fillStyle = TEXT
++    ctx.font = `bold ${Math.round(20 * scale)}px sans-serif`
++    ctx.fillText('费兰德世界 · 小游戏 M0', pad, top)
++
++    const pulse = 0.45 + Math.abs(Math.sin(now / 500)) * 0.55
++    const online = store.state.net.lastError === ''
++    ctx.fillStyle = online ? `rgba(95, 214, 165, ${pulse})` : `rgba(255, 122, 144, ${pulse})`
++    ctx.beginPath()
++    ctx.arc(w - pad - 6, top + 10 * scale, 5 * scale, 0, Math.PI * 2)
++    ctx.fill()
++
++    ctx.fillStyle = MUTED
++    ctx.font = `${Math.round(12 * scale)}px sans-serif`
++    ctx.fillText(`${store.state.screen} · ${store.state.activeTab}`, pad, top + 30 * scale)
++  }
++
++  function drawStatusCard(ctx, w, top, pad, scale) {
++    const cardX = pad
++    const cardW = w - pad * 2
++    const rowH = 30 * scale
++    const rows = [
++      ['玩家', `${store.displayName.value}  Lv.${store.level.value}`, TEXT],
++      ['金币', String(store.gold.value), WARN],
++      ['轮询', describePoll(store.state), store.state.poll.running ? OK : MUTED],
++      ['延迟', `${store.state.net.latencyMs} ms · 成功 ${store.state.net.okCount} / 失败 ${store.state.net.failCount}`, MUTED],
++      ['上次同步', describeSyncAge(store.syncAgeSeconds.value), MUTED],
++      ['帧率', `${store.state.ui.fps} fps（绘制上限 30）`, MUTED]
++    ]
++    const cardH = rows.length * rowH + 20 * scale
++
++    ctx.fillStyle = CARD
++    ctx.fillRect(cardX, top, cardW, cardH)
++    ctx.strokeStyle = BORDER
++    ctx.lineWidth = 1
++    ctx.strokeRect(cardX + 0.5, top + 0.5, cardW - 1, cardH - 1)
++
++    ctx.textBaseline = 'middle'
++    rows.forEach((row, index) => {
++      const y = top + 10 * scale + rowH * index + rowH / 2
++      ctx.font = `${Math.round(12 * scale)}px sans-serif`
++      ctx.fillStyle = MUTED
++      ctx.fillText(row[0], cardX + 12 * scale, y)
++
++      ctx.font = `${Math.round(13 * scale)}px sans-serif`
++      ctx.fillStyle = row[2]
++      ctx.fillText(ellipsis(ctx, row[1], cardW - 92 * scale), cardX + 78 * scale, y)
++    })
++
++    // 错误/提示条
++    const noticeY = top + cardH + 16 * scale
++    const notice = store.state.net.lastError || store.state.ui.notice
++    if (notice) {
++      ctx.textBaseline = 'top'
++      ctx.font = `${Math.round(12 * scale)}px sans-serif`
++      ctx.fillStyle = store.state.net.lastError ? ERR : ACCENT
++      ctx.fillText(ellipsis(ctx, notice, cardW), cardX, noticeY)
++    }
++  }
++
++  function drawFooter(ctx, w, h, pad, scale) {
++    const y = h - pad - 14 * scale
++    ctx.textBaseline = 'top'
++    ctx.font = `${Math.round(11 * scale)}px sans-serif`
++    ctx.fillStyle = 'rgba(142, 155, 196, 0.7)'
++    ctx.fillText('单 canvas · @vue/reactivity 状态层 · M1 起接入登录与业务视图', pad, y)
++  }
++
++  function trackFps(now) {
++    if (!fpsWindowStart) {
++      fpsWindowStart = now
++      fpsFrames = 0
++      return
++    }
++    fpsFrames += 1
++    const elapsed = now - fpsWindowStart
++    if (elapsed >= 500) {
++      store.state.ui.fps = Math.round((fpsFrames * 1000) / elapsed)
++      fpsFrames = 0
++      fpsWindowStart = now
++    }
++  }
++
++  return { draw }
++}
++
++function describePoll(state) {
++  if (!state.auth.loggedIn) return '未登录 · 不发请求'
++  if (!state.poll.running) return '已暂停'
++  return `每 ${state.poll.intervalMs / 1000}s · 第 ${state.poll.tickCount} 次 · 后台切回补 ${Math.round(state.poll.lastGapMs / 1000)}s`
++}
++
++function describeSyncAge(seconds) {
++  if (seconds < 0) return '尚未同步'
++  if (seconds < 60) return `${seconds}s 前`
++  return `${Math.floor(seconds / 60)}m 前`
++}
++
++function ellipsis(ctx, text, maxWidth) {
++  const value = String(text == null ? '' : text)
++  if (ctx.measureText(value).width <= maxWidth) return value
++  let cut = value
++  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) {
++    cut = cut.slice(0, -1)
++  }
++  return `${cut}…`
++}
+diff --git a/miniapp/src/core/store.js b/miniapp/src/core/store.js
+new file mode 100644
+index 0000000..52ef6af
+--- /dev/null
++++ b/miniapp/src/core/store.js
+@@ -0,0 +1,124 @@
++// 应用状态层 · @vue/reactivity
++// 只存「界面需要的最小状态」；玩家存档仍以后端为准，前端不在此做结算。
++// 独立玩法（斗鸡/公会/远征/火箭）的局部状态不写入 player，后续里程碑按需拆分。
++
++import { reactive, computed } from '@vue/reactivity'
++
++// 与 App.vue 的 activeTab 取值保持一致（主 Tab + 子页面）
++export const VIEW_IDS = [
++  'char', 'skill', 'bag', 'map', 'codex', 'evo', 'rank',
++  'quest', 'pvp', 'boss', 'cock', 'expedition', 'guild', 'rocket', 'genesis'
++]
++
++export const MAIN_TABS = [
++  { id: 'char', label: '角色' },
++  { id: 'skill', label: '技能' },
++  { id: 'map', label: '地图' },
++  { id: 'bag', label: '背包' },
++  { id: 'codex', label: '图鉴' }
++]
++
++export function createStore() {
++  const state = reactive({
++    // boot：尚未判断登录态；login：未登录；game：已登录
++    screen: 'boot',
++    activeTab: 'char',
++    player: null,
++    auth: {
++      username: null,
++      loggedIn: false
++    },
++    net: {
++      inFlight: false,
++      latencyMs: 0,
++      okCount: 0,
++      failCount: 0,
++      lastError: '',
++      lastSyncAt: 0
++    },
++    poll: {
++      intervalMs: 5000,
++      running: false,
++      tickCount: 0,
++      lastGapMs: 0
++    },
++    ui: {
++      notice: '',
++      fps: 0
++    }
++  })
++
++  const level = computed(() => (state.player && typeof state.player.level === 'number' ? state.player.level : 0))
++  const displayName = computed(() => {
++    if (state.player) return state.player.charName || state.player.username || '冒险者'
++    return state.auth.username || '未登录'
++  })
++  const gold = computed(() => (state.player && state.player.gold) || 0)
++  const syncAgeSeconds = computed(() => (state.net.lastSyncAt ? Math.max(0, Math.floor((Date.now() - state.net.lastSyncAt) / 1000)) : -1))
++
++  function setScreen(screen) {
++    state.screen = screen
++  }
++
++  function setTab(tab) {
++    if (VIEW_IDS.indexOf(tab) !== -1) state.activeTab = tab
++  }
++
++  function setNotice(text) {
++    state.ui.notice = text || ''
++  }
++
++  function markAuth(username) {
++    const name = username || null
++    state.auth.username = name
++    state.auth.loggedIn = !!name
++    if (name) state.screen = 'game'
++  }
++
++  function markLogout() {
++    state.auth.username = null
++    state.auth.loggedIn = false
++    state.player = null
++    state.screen = 'login'
++    state.poll.running = false
++  }
++
++  // 后端返回的完整 view 覆盖式写入；结算/奖励仍以前端展示、后端校验为准
++  function setPlayer(player) {
++    state.player = player || null
++    if (player) state.net.lastSyncAt = Date.now()
++  }
++
++  function markSyncStart() {
++    state.net.inFlight = true
++  }
++
++  function markSyncEnd(result, latencyMs) {
++    state.net.inFlight = false
++    state.net.latencyMs = latencyMs
++    state.poll.tickCount += 1
++    if (result && result.success) {
++      state.net.okCount += 1
++      state.net.lastError = ''
++    } else {
++      state.net.failCount += 1
++      state.net.lastError = (result && result.message) || '同步失败'
++    }
++  }
++
++  return {
++    state,
++    level,
++    displayName,
++    gold,
++    syncAgeSeconds,
++    setScreen,
++    setTab,
++    setNotice,
++    markAuth,
++    markLogout,
++    setPlayer,
++    markSyncStart,
++    markSyncEnd
++  }
++}
+diff --git a/miniapp/src/main.js b/miniapp/src/main.js
+new file mode 100644
+index 0000000..7e2d13a
+--- /dev/null
++++ b/miniapp/src/main.js
+@@ -0,0 +1,77 @@
++// 小游戏入口（源码）· 构建后输出到根目录 game.js
++// 职责：装配平台适配层、@vue/reactivity 状态、单 canvas 渲染与 5 秒轮询。
++// 登录授权（wx.login）与业务 View 属于 M1+，本文件不发起任何写操作。
++
++import api, { getToken, getUsername, setUnauthorizedHandler } from './shared/api.js'
++import { API_ORIGIN, assertApiOrigin, resolveApiOrigin, getEnvVersion } from './platform/config.js'
++import { createStore } from './core/store.js'
++import { createSurface } from './core/canvas.js'
++import { createRenderer } from './core/renderer.js'
++import { createPoller } from './core/poller.js'
++
++const envVersion = getEnvVersion()
++// 正式版会在此校验域名（https / 无端口 / 非占位），不合法直接抛错
++assertApiOrigin(API_ORIGIN)
++
++const store = createStore()
++const poller = createPoller({ store, api })
++
++// 401 统一回调：清状态回登录态，具体跳转在 M1 登录页实现
++setUnauthorizedHandler(() => {
++  poller.stop()
++  store.markLogout()
++  store.setNotice('登录状态已过期，请重新登录')
++})
++
++const token = getToken()
++const username = getUsername()
++if (token && username) {
++  store.markAuth(username)
++  store.setScreen('game')
++} else {
++  store.setScreen('login')
++  store.setNotice('M0 骨架：登录链路（wx.login / 账号登录）在 M1 接入')
++}
++
++const surface = createSurface()
++const renderer = createRenderer({ surface, store })
++
++const raf = typeof requestAnimationFrame === 'function'
++  ? requestAnimationFrame
++  : (cb) => setTimeout(() => cb(Date.now()), 16)
++
++let visible = true
++let lastDrawAt = 0
++
++function frame(now) {
++  raf(frame)
++  if (!visible) return
++  const t = typeof now === 'number' ? now : Date.now()
++  // 渲染上限 30fps：静态界面不需要 60fps，降低低端机发热与掉电
++  if (t - lastDrawAt < 33) return
++  lastDrawAt = t
++  renderer.draw(t)
++}
++raf(frame)
++
++if (typeof wx !== 'undefined') {
++  if (typeof wx.onWindowResize === 'function') {
++    wx.onWindowResize(() => surface.resize())
++  }
++  if (typeof wx.onHide === 'function') {
++    wx.onHide(() => {
++      visible = false
++      poller.onHide()
++    })
++  }
++  if (typeof wx.onShow === 'function') {
++    wx.onShow(() => {
++      visible = true
++      poller.onShow()
++    })
++  }
++}
++
++if (store.state.screen === 'game') poller.start()
++
++console.log(`[minigame] boot env=${envVersion} api=${resolveApiOrigin()} token=${token ? 'yes' : 'no'}`)
+diff --git a/miniapp/src/platform/config.js b/miniapp/src/platform/config.js
+new file mode 100644
+index 0000000..5369af5
+--- /dev/null
++++ b/miniapp/src/platform/config.js
+@@ -0,0 +1,64 @@
++// 平台配置 · 微信小游戏端
++// 本文件是小游戏侧唯一的域名/超时/存储 key 配置源。
++//
++// ⚠️⚠️ 上线前必须替换的位置：下方 API_ORIGIN ⚠️⚠️
++//   1. 必须是 https 协议；
++//   2. 不能带端口（微信小游戏 request 合法域名要求 443 默认端口）；
++//   3. 域名必须已完成 ICP 备案，并在「微信公众平台 → 开发 → 开发设置 → 服务器域名」
++//      中登记为 request 合法域名。
++//   示例：export const API_ORIGIN = 'https://game-api.your-domain.com'
++
++export const API_ORIGIN = 'https://api.example.com' // TODO(M0): 替换为已备案的正式域名
++
++// 开发期直连本机后端（端口约定：后端固定 3001，不可改动）。
++// 仅在 envVersion === 'develop'（开发者工具 / 开发版）下生效；
++// 使用时还需在开发者工具「详情 → 本地设置」勾选
++// 「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
++// 体验版 / 正式版始终使用 API_ORIGIN。
++// 若要在开发版直接连线上 https 域名，把 ALLOW_DEV_ORIGIN 改为 false。
++export const ALLOW_DEV_ORIGIN = true
++export const DEV_API_ORIGIN = 'http://localhost:3001'
++
++// 单次请求超时（与 game.json 的 networkTimeout.request 保持一致）
++export const REQUEST_TIMEOUT = 15000
++
++// 与 Web 端 client/src/api.js 完全一致的存储 key，token 可跨端迁移
++export const STORAGE_KEYS = {
++  token: 'ferland-jwt',
++  username: 'ferland-username'
++}
++
++// 运行环境：develop（开发者工具/开发版）| trial（体验版）| release（正式版）
++export function getEnvVersion() {
++  try {
++    const info = wx.getAccountInfoSync()
++    return (info && info.miniProgram && info.miniProgram.envVersion) || 'develop'
++  } catch (_) {
++    return 'develop'
++  }
++}
++
++export function resolveApiOrigin() {
++  if (ALLOW_DEV_ORIGIN && getEnvVersion() === 'develop') return DEV_API_ORIGIN
++  return API_ORIGIN
++}
++
++// request 层使用的基址，api.js 的相对 URL 会拼在它后面
++export const API_BASE = `${resolveApiOrigin().replace(/\/+$/, '')}/api`
++
++// 校验域名是否符合「线上 https + 无端口 + 非占位」的硬性要求。
++// 正式版（release）不合法直接抛错，避免带占位域名提审；开发/体验版只告警。
++export function assertApiOrigin(origin = resolveApiOrigin()) {
++  const problems = []
++  if (!/^https:\/\//i.test(origin || '')) problems.push('必须是 https:// 协议')
++  if (/^https?:\/\/[^/:]+:\d+/.test(origin || '')) problems.push('不能带端口')
++  if (/example\.com$/i.test(String(origin || '').replace(/\/+$/, '').replace(/^https?:\/\//, ''))) {
++    problems.push('仍是占位域名（api.example.com）')
++  }
++  if (!problems.length) return true
++
++  const message = `[config] API 域名不合法：${problems.join('；')}，当前值 ${origin}`
++  if (getEnvVersion() === 'release') throw new Error(message)
++  console.warn(message)
++  return false
++}
+diff --git a/miniapp/src/platform/request.js b/miniapp/src/platform/request.js
+new file mode 100644
+index 0000000..7c3b2ad
+--- /dev/null
++++ b/miniapp/src/platform/request.js
+@@ -0,0 +1,162 @@
++// 平台请求适配 · fetch → wx.request（Promise 化）
++// 行为与 Web 端 client/src/api.js 的 request 保持一致：
++//   - 自动附带 Authorization: Bearer <token>
++//   - 401 → 清除本地认证信息 + 触发统一回调（由应用入口注册）
++//   - 网络异常 / 非 2xx / 响应格式异常 → 返回 { success:false, ... }，不抛异常
++// 唯一差异：传输实现从 fetch 换成 wx.request，基址来自 platform/config.js。
++
++import { API_BASE, REQUEST_TIMEOUT, STORAGE_KEYS } from './config.js'
++import { getItem, removeItem } from './storage.js'
++
++installUrlSearchParamsPolyfill()
++
++// 全局 401 回调（由应用入口通过 api.setUnauthorizedHandler 注册）
++let unauthorizedHandler = null
++
++export function setUnauthorizedHandler(fn) {
++  unauthorizedHandler = typeof fn === 'function' ? fn : null
++}
++
++export function request(url, options = {}) {
++  const opts = options || {}
++  const header = {
++    'Content-Type': 'application/json',
++    ...(opts.headers || {})
++  }
++  const token = getItem(STORAGE_KEYS.token)
++  if (token) header.Authorization = `Bearer ${token}`
++
++  return new Promise((resolve) => {
++    if (typeof wx === 'undefined' || typeof wx.request !== 'function') {
++      resolve({ success: false, message: '网络异常：当前环境不支持 wx.request' })
++      return
++    }
++    wx.request({
++      url: API_BASE + url,
++      method: (opts.method || 'GET').toUpperCase(),
++      header,
++      data: opts.body,
++      timeout: opts.timeout || REQUEST_TIMEOUT,
++      success(res) {
++        resolve(handleResponse(url, res || {}))
++      },
++      fail(err) {
++        console.warn('[api] 网络异常:', url, err && err.errMsg)
++        resolve({ success: false, message: '网络异常：无法连接服务器，请确认后端已启动' })
++      }
++    })
++  })
++}
++
++function handleResponse(url, res) {
++  const statusCode = res.statusCode
++  let data = res.data
++  // wx.request 通常已按 Content-Type 解析 JSON；纯文本时兜底解析一次
++  if (typeof data === 'string') {
++    try { data = JSON.parse(data) } catch (_) { data = null }
++  }
++
++  // 401 → token 无效/过期 → 清掉 + 回调
++  if (statusCode === 401) {
++    clearAuth()
++    try { if (unauthorizedHandler) unauthorizedHandler() } catch (_) {}
++    return { success: false, message: (data && data.message) || '未登录或登录已过期' }
++  }
++
++  if (statusCode < 200 || statusCode >= 300) {
++    if (statusCode >= 500) {
++      console.error('[api] 服务端错误:', url, statusCode, data && data.message)
++    }
++    // 保留 status 码：客户端需要区分 409/410 等「请求已处理」状态
++    return {
++      success: false,
++      status: statusCode,
++      message: (data && data.message) || `请求失败 (${statusCode})`
++    }
++  }
++
++  if (!data || typeof data.success === 'undefined') {
++    console.warn('[api] 响应格式异常:', url, data)
++    return { success: false, message: '服务器响应格式异常' }
++  }
++  return data
++}
++
++function clearAuth() {
++  try { removeItem(STORAGE_KEYS.token) } catch (_) {}
++  try { removeItem(STORAGE_KEYS.username) } catch (_) {}
++}
++
++// 运行时补丁：client/src/api.js 的 getGuilds 使用浏览器 URLSearchParams，
++// 小游戏 JSCore 环境不保证提供该 API。这里在缺失时注入最小实现，
++// 从而保证 api.js 可以与 Web 端保持逐字一致（不改业务代码）。
++function installUrlSearchParamsPolyfill() {
++  const root = typeof GameGlobal !== 'undefined'
++    ? GameGlobal
++    : (typeof globalThis !== 'undefined' ? globalThis : null)
++  if (!root || typeof root.URLSearchParams !== 'undefined') return
++
++  const encode = (s) => encodeURIComponent(String(s)).replace(/%20/g, '+')
++  const decode = (s) => {
++    try { return decodeURIComponent(String(s).replace(/\+/g, ' ')) } catch (_) { return String(s) }
++  }
++
++  class MiniURLSearchParams {
++    constructor(init) {
++      this._map = new Map()
++      if (typeof init === 'string') {
++        const text = init.replace(/^\?/, '')
++        if (text) {
++          text.split('&').forEach((pair) => {
++            if (!pair) return
++            const idx = pair.indexOf('=')
++            const key = idx === -1 ? pair : pair.slice(0, idx)
++            const value = idx === -1 ? '' : pair.slice(idx + 1)
++            this.append(decode(key), decode(value))
++          })
++        }
++      } else if (init && typeof init === 'object') {
++        Object.keys(init).forEach((key) => this.append(key, init[key]))
++      }
++    }
++    append(key, value) {
++      const k = String(key)
++      const list = this._map.get(k) || []
++      list.push(String(value))
++      this._map.set(k, list)
++      return this
++    }
++    set(key, value) {
++      this._map.set(String(key), [String(value)])
++      return this
++    }
++    get(key) {
++      const list = this._map.get(String(key))
++      return list ? list[0] : null
++    }
++    getAll(key) {
++      return (this._map.get(String(key)) || []).slice()
++    }
++    has(key) {
++      return this._map.has(String(key))
++    }
++    delete(key) {
++      this._map.delete(String(key))
++    }
++    forEach(fn) {
++      this._map.forEach((list, key) => list.forEach((value) => fn(value, key, this)))
++    }
++    toString() {
++      const parts = []
++      this._map.forEach((list, key) => {
++        list.forEach((value) => parts.push(`${encode(key)}=${encode(value)}`))
++      })
++      return parts.join('&')
++    }
++  }
++
++  root.URLSearchParams = MiniURLSearchParams
++  if (typeof globalThis !== 'undefined' && globalThis !== root) {
++    globalThis.URLSearchParams = MiniURLSearchParams
++  }
++}
+diff --git a/miniapp/src/platform/storage.js b/miniapp/src/platform/storage.js
+new file mode 100644
+index 0000000..fce9f43
+--- /dev/null
++++ b/miniapp/src/platform/storage.js
+@@ -0,0 +1,47 @@
++// 平台存储适配 · localStorage → wx.*StorageSync
++// 语义对齐 Web 端：读取不存在的 key 返回 null（wx.getStorageSync 返回空字符串）。
++// 非小游戏环境（Node 自查脚本）使用内存 Map 兜底，便于在沙箱里验证。
++
++const memory = new Map()
++
++function hasWxStorage() {
++  return typeof wx !== 'undefined' &&
++    typeof wx.getStorageSync === 'function' &&
++    typeof wx.setStorageSync === 'function'
++}
++
++export function getItem(key) {
++  try {
++    if (!hasWxStorage()) return memory.has(key) ? memory.get(key) : null
++    const value = wx.getStorageSync(key)
++    if (value === '' || value === undefined || value === null) return null
++    return value
++  } catch (e) {
++    console.warn('[storage] getItem 失败:', key, e && e.message)
++    return null
++  }
++}
++
++export function setItem(key, value) {
++  try {
++    if (!hasWxStorage()) {
++      memory.set(key, value)
++      return
++    }
++    wx.setStorageSync(key, value)
++  } catch (e) {
++    console.warn('[storage] setItem 失败:', key, e && e.message)
++  }
++}
++
++export function removeItem(key) {
++  try {
++    if (!hasWxStorage()) {
++      memory.delete(key)
++      return
++    }
++    wx.removeStorageSync(key)
++  } catch (e) {
++    console.warn('[storage] removeItem 失败:', key, e && e.message)
++  }
++}
+diff --git a/miniapp/src/shared/api.js b/miniapp/src/shared/api.js
+new file mode 100644
+index 0000000..79b3740
+--- /dev/null
++++ b/miniapp/src/shared/api.js
+@@ -0,0 +1,282 @@
++// API 请求封装 · 小程序移植版
++// 来源：client/src/api.js（Web 端），方法名、参数签名、URL 模板逐字一致，
++// 仅替换三处平台依赖：
++//   1) 传输：fetch → ../platform/request.js（wx.request Promise 化，保留 401 统一回调）
++//   2) 存储：localStorage → ../platform/storage.js（wx.*StorageSync）
++//   3) 基址：const BASE = '/api' → ../platform/config.js 的 API_BASE（域名可配置）
++// 认证 key 与语义沿用 Web 端，定义在 platform/config.js 的 STORAGE_KEYS。
++//
++// 契约守护：node miniapp/scripts/contract-diff.mjs（CI 可跑）
++
++import { request, setUnauthorizedHandler as setPlatformUnauthorizedHandler } from '../platform/request.js'
++import { getItem, setItem, removeItem } from '../platform/storage.js'
++import { STORAGE_KEYS } from '../platform/config.js'
++
++const TOKEN_KEY = STORAGE_KEYS.token
++const USERNAME_KEY = STORAGE_KEYS.username
++
++// 全局 401 回调（由应用入口设置）：注册到 platform/request 的统一出口
++export function setUnauthorizedHandler(fn) { setPlatformUnauthorizedHandler(fn) }
++export function getToken() { try { return getItem(TOKEN_KEY) } catch (_) { return null } }
++export function getUsername() { try { return getItem(USERNAME_KEY) } catch (_) { return null } }
++export function clearAuth() {
++  try { removeItem(TOKEN_KEY) } catch (_) {}
++  try { removeItem(USERNAME_KEY) } catch (_) {}
++}
++export function setAuth(token, username) {
++  try {
++    setItem(TOKEN_KEY, token)
++    if (username) setItem(USERNAME_KEY, username)
++  } catch (_) {}
++}
++
++export default {
++  // 账号
++  register(username, password) {
++    return request('/register', { method: 'POST', body: JSON.stringify({ username, password }) })
++  },
++  async login(username, password) {
++    const r = await request('/login', { method: 'POST', body: JSON.stringify({ username, password }) })
++    // 登录成功后保存 token
++    if (r && r.success && r.token) {
++      setAuth(r.token, r.username || username)
++    }
++    return r
++  },
++  async createCharacter(username, charName) {
++    const r = await request(`/player/${username}/create-character`, { method: 'POST', body: JSON.stringify({ charName }) })
++    // 创建角色成功后 token 可能不变（已在登录时拿到）；若服务端同时返回新 token 也覆盖
++    if (r && r.success && r.token) setAuth(r.token, r.username || username)
++    return r
++  },
++
++  // 玩家
++  getPlayer(username) { return request(`/player/${username}`) },
++  // v1.03 杠杆 2：轻量 view（前端轮询专用）
++  //   跳过 withTransaction + calculateIdle → 不触发 JSON.stringify(data) 120MB
++  //   行为与 getPlayer 一致，但响应时间 <1ms（命中缓存时）
++  getPlayerLight(username) { return request(`/player/${username}/view-light`) },
++  // v1.05 地图页专属轻视图（只含 logs/currentArea/strategy 等地图页字段）
++  getPlayerMap(username) { return request(`/player/${username}/view-map`) },
++  // v1.05 全服公告（公开只读，对比 latestId 检测新公告）
++  getAnnouncements() { return request('/announce') },
++  changeArea(username, areaId) { return request(`/player/${username}/area`, { method: 'POST', body: JSON.stringify({ areaId }) }) },
++  allocateAttributes(username, allocation) { return request(`/player/${username}/attributes`, { method: 'POST', body: JSON.stringify(allocation) }) },
++  autoAllocate(username) { return request(`/player/${username}/auto-allocate`, { method: 'POST' }) },
++  applyPresetRatio(username, ratio) { return request(`/player/${username}/attr-presets/apply-by-ratio`, { method: 'POST', body: JSON.stringify({ ratio }) }) },
++
++  // 属性预设
++  setAvatar(username, avatar) {
++    return request(`/player/${username}/avatar`, { method: 'POST', body: JSON.stringify({ avatar: avatar || '' }) })
++  },
++  saveAttrPreset(username, payload) {
++    let body;
++    if (typeof payload === 'string') {
++      body = { name: payload };
++    } else {
++      body = payload;
++    }
++    return request(`/player/${username}/attr-presets`, {
++      method: 'POST', body: JSON.stringify(body)
++    })
++  },
++  applyAttrPreset(username, presetId) {
++    return request(`/player/${username}/attr-presets/${presetId}/apply`, { method: 'POST' })
++  },
++  deleteAttrPresetBySlot(username, slot) {
++    return request(`/player/${username}/attr-presets/delete-by-slot`, { method: 'POST', body: JSON.stringify({ slot }) })
++  },
++  deleteAttrPreset(username, presetId) {
++    return request(`/player/${username}/attr-presets/${presetId}`, { method: 'DELETE' })
++  },
++
++  // v1.09：星际火箭（Crash Game）
++  gambleConfig(username) { return request(`/player/${username}/gamble/config`) },
++  gambleBet(username, payload) { return request(`/player/${username}/gamble/bet`, { method: 'POST', body: JSON.stringify(payload || {}) }) },
++  gambleCashout(username, clientMult) { return request(`/player/${username}/gamble/cashout`, { method: 'POST', body: JSON.stringify({ clientMult }) }) },
++  gambleAutoexplode(username) { return request(`/player/${username}/gamble/autoexplode`, { method: 'POST' }) },
++  gambleCancel(username) { return request(`/player/${username}/gamble/cancel`, { method: 'POST' }) },
++  gambleStatus(username) { return request(`/player/${username}/gamble/status`) },
++  gambleHistory(username) { return request(`/player/${username}/gamble/history`) },
++
++  // 转生点商店
++  getReincShop(username) {
++    return request(`/reinc-shop${username ? `?username=${encodeURIComponent(username)}` : ''}`)
++  },
++  buyReincShopItem(username, itemId, option) {
++    return request('/reinc-shop/buy', {
++      method: 'POST', body: JSON.stringify({ username, itemId, option })
++    })
++  },
++
++  // 职业
++  chooseJob(username, jobPath) { return request(`/player/${username}/job`, { method: 'POST', body: JSON.stringify({ jobPath }) }) },
++  getJobs() { return request('/data/jobs') },
++
++  // 词条
++  equipAffix(username, affixId, slot) { return request(`/player/${username}/affix`, { method: 'POST', body: JSON.stringify({ affixId, slot }) }) },
++  unequipAffix(username, affixId) { return request(`/player/${username}/affix/unequip`, { method: 'POST', body: JSON.stringify({ affixId }) }) },
++  getAffixes() { return request('/data/affixes') },
++
++  // 装备
++  equip(username, itemUid) { return request(`/player/${username}/equip`, { method: 'POST', body: JSON.stringify({ itemUid }) }) },
++  unequip(username, slot) { return request(`/player/${username}/unequip`, { method: 'POST', body: JSON.stringify({ slot }) }) },
++
++  // 商店
++  getShop(username) { return request(`/shop${username ? `?username=${encodeURIComponent(username)}` : ''}`) },
++  buy(username, itemId, count) { return request(`/player/${username}/buy`, { method: 'POST', body: JSON.stringify({ itemId, count }) }) },
++  useItem(username, itemId, count) { return request(`/player/${username}/use`, { method: 'POST', body: JSON.stringify({ itemId, count }) }) },
++
++  // 出售
++  sellMaterial(username, itemName, count) { return request(`/player/${username}/sell-material`, { method: 'POST', body: JSON.stringify({ itemName, count }) }) },
++  sellEquip(username, itemUid) { return request(`/player/${username}/sell-equip`, { method: 'POST', body: JSON.stringify({ itemUid }) }) },
++  sellEquipsByLevel(username, maxLevel) { return request(`/player/${username}/sell-equip-by-level`, { method: 'POST', body: JSON.stringify({ maxLevel }) }) },
++
++  // 区域
++  getAreas() { return request('/areas') },
++
++  // 种族进化
++  evolve(username) { return request(`/player/${username}/evolve`, { method: 'POST' }) },
++
++  // 附魔
++  enchant(username, itemUid, recipeId) { return request(`/player/${username}/enchant`, { method: 'POST', body: JSON.stringify({ itemUid, recipeId }) }) },
++
++  // 法则
++  learnLaw(username, lawId) { return request(`/player/${username}/learn-law`, { method: 'POST', body: JSON.stringify({ lawId }) }) },
++
++  // 登神
++  ascend(username) { return request(`/player/${username}/ascend`, { method: 'POST' }) },
++
++  // 图鉴
++  getCodex() { return request('/codex') },
++
++  // 排行榜
++  getLeaderboard(type, username) {
++    const q = username ? `?type=${type}&username=${encodeURIComponent(username)}` : `?type=${type}`;
++    return request(`/leaderboard${q}`)
++  },
++  reincarnate(username) { return request(`/player/${username}/reincarnate`, { method: 'POST' }) },
++  autoReincarnate(username, times, targetLevel) {
++    return request(`/player/${username}/auto-reincarnate`, { method: 'POST', body: JSON.stringify({ times, targetLevel }) })
++  },
++  getReincarnationInfo(username) { return request(`/player/${username}/reincarnation`) },
++  markReincarnHintShown(username) { return request(`/player/${username}/reincarn-hint-shown`, { method: 'POST' }) },
++  upgradeEquipment(username, itemUid) {
++    return request(`/player/${username}/equipment/upgrade`, {
++      method: 'POST',
++      body: JSON.stringify({ itemUid })
++    })
++  },
++  mergeEquipment(username, itemUids) {
++    return request(`/player/${username}/equipment/merge`, {
++      method: 'POST',
++      body: JSON.stringify({ itemUids })
++    })
++  },
++  reforgeEquipment(username, itemUid) {
++    return request(`/player/${username}/equipment/reforge`, {
++      method: 'POST',
++      body: JSON.stringify({ itemUid })
++    })
++  },
++  sortInventory(username) {
++    return request(`/player/${username}/inventory/sort`, {
++      method: 'POST',
++      body: JSON.stringify({})
++    })
++  },
++  // 世界 BOSS
++  getWorldBoss(username) {
++    const q = username ? `?username=${encodeURIComponent(username)}` : '';
++    return request(`/worldboss/active${q}`);
++  },
++  attackWorldBoss(username) {
++    return request(`/player/${username}/worldboss/attack`, { method: 'POST' })
++  },
++
++  // 称号
++  getTitles(username) { return request(`/player/${username}/titles`) },
++  equipTitle(username, key) { return request(`/player/${username}/titles/equip`, { method: 'POST', body: JSON.stringify({ key }) }) },
++
++  // 灵鸡斗场
++  getCockfight(username) { return request(`/player/${username}/cockfight`) },
++  enterCockArena(username) { return request(`/player/${username}/cockfight/enter`, { method: 'POST' }) },
++  resolveCockRound(username, bet, intervention, createdAt) {
++    return request(`/player/${username}/cockfight/resolve`, { method: 'POST', body: JSON.stringify({ bet, intervention, createdAt }) })
++  },
++  exchangeCockfightTitle(username, titleKey) {
++    return request(`/player/${username}/cockfight/exchange`, { method: 'POST', body: JSON.stringify({ titleKey }) })
++  },
++
++  // 创世之书
++  getGenesis(username) { return request(`/player/${username}/genesis`) },
++  birthMonster(username, draft) { return request(`/player/${username}/genesis/monster`, { method: 'POST', body: JSON.stringify(draft) }) },
++  forgeEquip(username, draft) { return request(`/player/${username}/genesis/equip`, { method: 'POST', body: JSON.stringify(draft) }) },
++  deleteGenesis(username, kind, id) { return request(`/player/${username}/genesis/delete`, { method: 'POST', body: JSON.stringify({ kind, id }) }) },
++  getPlayerNames() { return request('/players/names') },
++
++  // 战斗策略
++  setStrategy(username, strategy) { return request(`/player/${username}/strategy`, { method: 'POST', body: JSON.stringify({ strategy }) }) },
++
++  // 远征
++  getExpeditionConfig() { return request('/expedition/config') },
++  getExpedition(username) { return request(`/player/${username}/expedition`) },
++  dispatchExpedition(username, areaId, durationKey) { return request(`/player/${username}/expedition/dispatch`, { method: 'POST', body: JSON.stringify({ areaId, durationKey }) }) },
++  chooseExpeditionEvent(username, eventId, choiceId) { return request(`/player/${username}/expedition/event/choose`, { method: 'POST', body: JSON.stringify({ eventId, choiceId }) }) },
++  claimExpedition(username, expeditionId) { return request(`/player/${username}/expedition/claim`, { method: 'POST', body: JSON.stringify({ expeditionId }) }) },
++
++  // 公会
++  getGuilds(q, page, pageSize) {
++    const qs = new URLSearchParams();
++    if (q) qs.set('q', q);
++    if (page) qs.set('page', String(page));
++    if (pageSize) qs.set('pageSize', String(pageSize));
++    const s = qs.toString();
++    return request(`/guilds${s ? `?${s}` : ''}`);
++  },
++  getMyGuild(username) { return request(`/player/${username}/guild`) },
++  createGuild(username, name) { return request(`/player/${username}/guild/create`, { method: 'POST', body: JSON.stringify({ name }) }) },
++  joinGuild(username, guildId) { return request(`/player/${username}/guild/join`, { method: 'POST', body: JSON.stringify({ guildId }) }) },
++  leaveGuild(username) { return request(`/player/${username}/guild/leave`, { method: 'POST' }) },
++  kickGuildMember(username, targetUsername) { return request(`/player/${username}/guild/kick`, { method: 'POST', body: JSON.stringify({ targetUsername }) }) },
++  updateGuildRole(username, targetUsername, role) { return request(`/player/${username}/guild/role`, { method: 'POST', body: JSON.stringify({ targetUsername, role }) }) },
++  transferGuild(username, targetUsername) { return request(`/player/${username}/guild/transfer`, { method: 'POST', body: JSON.stringify({ targetUsername }) }) },
++  updateGuildAnnouncement(username, text) { return request(`/player/${username}/guild/announcement`, { method: 'POST', body: JSON.stringify({ text }) }) },
++  donateGuild(username, donateId) { return request(`/player/${username}/guild/donate`, { method: 'POST', body: JSON.stringify({ donateId }) }) },
++  disbandGuild(username) { return request(`/player/${username}/guild/disband`, { method: 'POST' }) },
++
++  // 任务
++  claimDaily(username, questId) { return request(`/player/${username}/quest/daily/${questId}/claim`, { method: 'POST' }) },
++  claimChest(username) { return request(`/player/${username}/quest/chest/claim`, { method: 'POST' }) },
++  claimAchievement(username, achId) { return request(`/player/${username}/quest/achievement/${achId}/claim`, { method: 'POST' }) },
++  claimDailyActive(username, tier) { return request(`/player/${username}/daily-active/claim`, { method: 'POST', body: JSON.stringify({ tier }) }) },
++
++  // 引导
++  updateTutorial(username, step) { return request(`/player/${username}/tutorial`, { method: 'POST', body: JSON.stringify({ step }) }) },
++
++  // 竞技场
++  getOpponents(username) { return request(`/arena/opponents/${username}`) },
++  challenge(username, targetUsername, isBot, requestId) {
++    return request('/arena/challenge', {
++      method: 'POST',
++      body: JSON.stringify({ username, targetUsername, isBot, requestId })
++    })
++  },
++  getArenaRanking() { return request('/arena/ranking') },
++  getArenaRecords(username) { return request(`/arena/records/${username}`) },
++  getArenaShop(username) { return request(`/arena/shop${username ? `?username=${encodeURIComponent(username)}` : ''}`) },
++  buyArenaItem(username, itemId) {
++    return request('/arena/buy', {
++      method: 'POST',
++      body: JSON.stringify({ username, itemId })
++    })
++  },
++  getArenaSeason(username) {
++    const q = username ? `?username=${encodeURIComponent(username)}` : '';
++    return request(`/arena/season${q}`)
++  },
++  getArenaRewards(period, username) {
++    const q = username ? `?username=${encodeURIComponent(username)}` : '';
++    return request(`/arena/rewards/${period}${q}`)
++  },
++}
+\ No newline at end of file
