@@ -300,7 +300,10 @@ describe('T-104 每日活跃', () => {
           const expectedView = getPlayerView(store.getPlayer('t9'));
           assert.deepEqual(body.data.dailyActive, expectedView.dailyActive);
           assert.deepEqual(body.data.questView.dailyActive, expectedView.questView.dailyActive);
-          assert.deepEqual(body.data.settlementLedger.slice(-1)[0].id, expectedView.settlementLedger.slice(-1)[0].id);
+          // v1.03 冷数据设计：getPlayerView 不再下发 settlementLedger（纯服务端防重放凭据）
+          assert.equal(body.data.settlementLedger, undefined, 'view 不应下发 settlementLedger');
+          assert.equal(expectedView.settlementLedger, undefined);
+          assert.ok((store.getPlayer('t9').settlementLedger || []).length > 0, 'ledger 已写入存档');
           assert.equal(body.data.questView.dailyActive.tiers.length, expectedView.questView.dailyActive.tiers.length);
           assert.ok(body.data.questView.dailyQuests);
           assert.ok(body.data.inventory);

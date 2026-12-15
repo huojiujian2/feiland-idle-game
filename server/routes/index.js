@@ -24,7 +24,9 @@ const { registerTitleRoutes } = require('./titles');
 const { registerCockfightRoutes } = require('./cockfight');
 const { registerExpeditionRoutes } = require('./expedition');
 const { registerActiveRoutes } = require('./active');
-const { registerGambleRoutes } = require('./gamble'); // v1.09：星际火箭
+// v1.10 提审版本：星际火箭下线（默认不挂载；仅 GAMBLE_ENABLED=1 时挂载）
+const gamble = require('../engine/gamble');
+const { registerGambleRoutes } = require('./gamble');
 const { registerGuildRoutes } = require('./guild');
 const { registerDiagRoutes } = require('./diag');  // v1.03：内存/健康监控
 const { registerAdminRoutes } = require('./admin'); // v1.05：后台管理页（登录 + 监控 + GM）
@@ -67,7 +69,13 @@ function registerRoutes(app, store) {
   registerExpeditionRoutes(app, store);
   registerActiveRoutes(app, store);
   registerGuildRoutes(app, store);
-  registerGambleRoutes(app, store); // v1.09：星际火箭
+  // v1.10：星际火箭（RocketCrash）提审版本下线 —— 关闭路由挂载，
+  //   线上不存在 /api/player/:username/gamble/* 任何入口（引擎写入口也另有 403 兜底）
+  if (gamble.isEnabled()) {
+    registerGambleRoutes(app, store);
+  } else {
+    console.log('[gamble] 星际火箭已下线（GAMBLE_ENABLED != 1），跳过路由挂载');
+  }
 }
 
 module.exports = { registerRoutes };

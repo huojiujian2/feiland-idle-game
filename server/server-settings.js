@@ -15,6 +15,8 @@ function init(store) {
 }
 
 function _num(v, d) {
+  // 注意：Number(null)===0，若不先挡掉空值会把"未配置"误判成 0（倍率被钳到 0.1）
+  if (v === null || v === undefined || v === '') return d;
   const n = Number(v);
   return Number.isFinite(n) ? n : d;
 }
