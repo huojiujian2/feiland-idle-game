@@ -103,7 +103,7 @@ watch(() => [props.player?.username, props.player?.currentTitle], refreshTitleCa
   flex-shrink: 0;
   min-height: 64px;
   background:
-    url("/img/header-bg.png") repeat-x center / auto 100%,
+    url("/img/header-bg.jpg") repeat-x center / auto 100%,
     linear-gradient(180deg, rgba(var(--panel-rgb),0.7), rgba(10,11,20,0.85));
   backdrop-filter: blur(12px);
   border-top: none;

@@ -1,7 +1,6 @@
 <template>
   <span class="icon" :class="['icon-' + name, { 'icon-glow': glow }]" :style="style">
-    <img v-if="useAi" :src="aiSrc" :alt="name" class="icon-img" />
-    <span v-else v-html="svgContent" />
+    <span v-html="svgContent" />
   </span>
 </template>
 
@@ -25,16 +24,7 @@ const style = computed(() => {
   }
 })
 
-// AI PNG 图标清单（只要文件存在就优先使用 PNG）
-const AI_ICON_SET = new Set([
-  'gold','gem','sword','shield','heart','bolt','feather','skull','user','bag',
-  'map','skill','star','scroll','book','trophy','dna','flag','shop','logout',
-  'chevronRight','close','plus','minus','sparkle','crossedSwords','confirm'
-])
-
-const useAi = computed(() => AI_ICON_SET.has(props.name))
-const aiSrc = computed(() => `/icons/ai/${props.name}.png`)
-
+// 统一走 icons.js 内联 SVG（无外部图片请求，零静态体积）
 const svgContent = computed(() => {
   const icon = ICONS[props.name]
   if (!icon) return ''
@@ -56,15 +46,6 @@ const svgContent = computed(() => {
   width: 100%;
   height: 100%;
   display: block;
-}
-.icon-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  pointer-events: none;
-  /* 透明背景化：白色像素跟深色 UI 背景叠加时透出 */
-  mix-blend-mode: screen;
 }
 .icon-glow { filter: drop-shadow(0 0 6px rgba(var(--gold-rgb),0.45)); }
 </style>

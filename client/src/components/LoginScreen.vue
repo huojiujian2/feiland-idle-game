@@ -111,7 +111,7 @@
 //
 // 本文件结构：
 // 1. 模板：沉浸背景 + 标题 + 翻书页 + 子组件切换（L1-L100）
-// 2. 共享状态 + localStorage 记忆 + 校验 watcher（L101-L160）
+// 2. 共享状态 + 账号记忆（不含秘钥）+ 校验 watcher（L101-L180）
 // 3. 翻书页切换 + 业务处理（L161-L220）
 // 4. 暴露给 App.vue 的方法（defineExpose）（L221-L250）
 // 5. 样式（沉浸背景 + 标题 + 羊皮卷轴 + 字段 + 按钮 + 神谕 + 翻书 + 三族 + 命运之书 + 移动端）（L251-）
@@ -143,32 +143,34 @@ const agreedToLaws = ref(false);
 const selectedRace = ref('eagle');
 const charNameInput = ref('');
 
-// v2.5：浏览器记忆——localStorage 持久化账号/密码
-const REMEMBER_KEY = 'feiland_remember_v1';
+// v3.0：浏览器记忆——localStorage 只保留账号（非敏感），绝不落盘秘钥
+const REMEMBER_KEY = 'feiland_remember_v2';
+const LEGACY_REMEMBER_KEY = 'feiland_remember_v1'; // 旧版曾存明文密码，启动即清除
 function loadRemembered() {
   try {
+    // 清理旧版遗留的明文密码记录
+    localStorage.removeItem(LEGACY_REMEMBER_KEY);
     const raw = localStorage.getItem(REMEMBER_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (data && typeof data.username === 'string' && typeof data.password === 'string') {
-      return data;
+    if (data && typeof data.username === 'string' && data.username) {
+      return { username: data.username };
     }
   } catch (_) { /* 忽略解析失败 */ }
   return null;
 }
-function saveRemembered(username, password) {
+function saveRemembered(username) {
   try {
-    localStorage.setItem(REMEMBER_KEY, JSON.stringify({ username, password, savedAt: Date.now() }));
+    localStorage.setItem(REMEMBER_KEY, JSON.stringify({ username, savedAt: Date.now() }));
   } catch (_) { /* 隐私模式 / 配额满时静默 */ }
 }
 function clearRemembered() {
   try { localStorage.removeItem(REMEMBER_KEY); } catch (_) {}
 }
-// 组件挂载时：自动填上次"铭记此身"保存的账号密码
+// 组件挂载时：只回填上次"铭记此身"保存的账号，秘钥始终由用户重新输入
 const _remembered = loadRemembered();
 if (_remembered) {
   loginFormData.value.username = _remembered.username;
-  loginFormData.value.password = _remembered.password;
   rememberMe.value = true;
 }
 
@@ -200,7 +202,7 @@ async function handleLogin() {
   submitting.value = true;
   try {
     if (rememberMe.value) {
-      saveRemembered(username, password);
+      saveRemembered(username);
     } else {
       clearRemembered();
     }
@@ -447,7 +449,7 @@ onMounted(() => {
   50% { transform: scale(1.25); box-shadow: 0 0 24px rgba(var(--gold-rgb),1), 0 0 6px #fff; }
 }
 .login-title {
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 1.7rem;
   font-weight: 700;
   margin: 0;
@@ -546,7 +548,7 @@ onMounted(() => {
   color: var(--accent);
   letter-spacing: 0.12em;
   margin-bottom: 0.35rem;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   text-shadow: 0 0 8px rgba(var(--gold-rgb),0.25);
 }
 :deep(.field-row) {
@@ -590,7 +592,7 @@ onMounted(() => {
 }
 :deep(.parchment-input::placeholder) { color: rgba(var(--gold-rgb),0.4); font-style: italic; }
 :deep(.parchment-input--rune) {
-  font-family: 'Cinzel', 'Noto Sans SC', serif;
+  font-family: var(--font-display);
   letter-spacing: 0.18em;
 }
 :deep(.field-icon) {
@@ -732,7 +734,7 @@ onMounted(() => {
   border-radius: 4px;
   background: linear-gradient(135deg, rgba(60,46,28,0.85), rgba(38,28,16,0.85));
   color: #f3e8c4;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -825,7 +827,7 @@ onMounted(() => {
   filter: drop-shadow(0 0 12px rgba(var(--gold-rgb),0.7));
 }
 .oracle-text {
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 1rem;
   color: #f3e8c4;
   margin: 0.5rem 0;
@@ -838,7 +840,7 @@ onMounted(() => {
 /* ============ 底部神谕 ============ */
 .oracle-quote {
   margin-top: 0.6rem;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-style: italic;
   font-size: 0.78rem;
   color: rgba(var(--gold-rgb),0.55);
@@ -891,7 +893,7 @@ onMounted(() => {
   font-style: italic;
 }
 .create-intro-name {
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--accent);
@@ -969,7 +971,7 @@ onMounted(() => {
 :deep(.race-card-mark) {
   position: absolute;
   top: 4px; right: 6px;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 0.95rem;
   color: var(--accent);
   text-shadow: 0 0 8px rgba(var(--gold-rgb),0.6);
@@ -981,7 +983,7 @@ onMounted(() => {
   font-weight: 700;
   color: var(--ink);
   display: flex; align-items: center; gap: 0.25rem;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   letter-spacing: 0.06em;
 }
 :deep(.race-card.is-active .race-card-name) { color: var(--accent); text-shadow: 0 0 6px rgba(var(--gold-rgb),0.4); }
@@ -1008,7 +1010,7 @@ onMounted(() => {
   background: rgba(8,8,14,0.7);
   border: 1px solid rgba(var(--gold-rgb),0.5);
   color: var(--accent);
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 10px;
   font-weight: 700;
   border-radius: 50%;
@@ -1032,7 +1034,7 @@ onMounted(() => {
   margin: 0.3rem 0;
 }
 :deep(.race-oracle-text) {
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 0.84rem;
   color: rgba(243,232,196,0.9);
   margin: 0.15rem 0;
@@ -1068,7 +1070,7 @@ onMounted(() => {
   background: rgba(8,8,14,0.65);
   border: 1px dashed rgba(var(--gold-rgb),0.35);
   border-radius: 3px;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 0.84rem;
 }
 :deep(.fate-book-line) {

@@ -89,7 +89,7 @@
 
       <!-- 战斗阶段：逐行战报 -->
       <template v-else-if="phase === 'battling'">
-        <div class="report-box">
+        <div class="report-box" ref="reportBoxRef">
           <div v-for="(line, i) in visibleLines" :key="i" class="report-line">{{ line }}</div>
           <div v-if="visibleLines.length < reportLines.length" class="report-waiting">…</div>
         </div>
@@ -99,7 +99,6 @@
       <template v-else-if="phase === 'result' && lastResult">
         <div class="result-banner" :class="lastResult.win ? 'win' : 'lose'">
           <div class="result-main">{{ lastResult.win ? '押中了！' : '押错了…' }}</div>
-          <div class="result-champion">本局冠军：{{ lastResult.champion }}</div>
           <div v-if="lastResult.win" class="result-points">积分 +{{ lastResult.pointsDelta }}</div>
           <div v-else class="result-points">积分不变</div>
         </div>
@@ -165,7 +164,7 @@
 // @module cockfight-arena
 // @description 不消耗主游戏任何资源，唯一产出斗鸡积分（仅换外观称号）
 //   流程：进入斗场（6 只灵鸡）→ 押注 1~6 → 临场干预（可跳过）→ 擂台赛战报 → 结算
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import api from '../api.js';
 import { toast } from '../ui-bridge.js';
 
@@ -191,7 +190,31 @@ const reportLines = ref([]);
 const visibleLines = ref([]);
 const lastResult = ref(null);
 const pendingCreatedAt = ref(null);
+const reportBoxRef = ref(null);
 let lineTimer = null;
+
+// 战报按行播放的节奏常量（新格式固定 16 行：每场 1 行 + 冠军 1 行）
+const REPORT_LINE_MS = 340;    // 单行停留时间
+const REPORT_TOTAL_MS = 6000;  // 整段战报的播放时长预算上限
+
+// 逐行播放时跟随滚动：小屏下战报会超出可视区，保证最新一行始终露在底栏上方
+function keepReportTailVisible() {
+  nextTick(() => {
+    const box = reportBoxRef.value;
+    const scroller = box && box.closest('.page-slide');
+    if (!box || !scroller) return;
+    const cs = getComputedStyle(document.documentElement);
+    const px = (name, fallback) => {
+      const v = parseFloat(cs.getPropertyValue(name));
+      return Number.isFinite(v) ? v : fallback;
+    };
+    // 底部固定 TabBar 的遮挡高度（含 iOS 安全区与悬浮底栏检测值）
+    const overlayH = px('--tabbar-h', 64) + px('--safe-bottom', 0) + px('--browser-bar-h', 0);
+    const visibleBottom = scroller.getBoundingClientRect().bottom - overlayH - 8;
+    const overflow = box.getBoundingClientRect().bottom - visibleBottom;
+    if (overflow > 0) scroller.scrollTop += overflow;
+  });
+}
 
 function chickenName(id) {
   const found = chickens.value.find(x => x.id === id) || chickens.value.find(x => x.no === id);
@@ -254,21 +277,33 @@ async function fight() {
     lastResult.value = d;
     reportLines.value = d.report || [];
     visibleLines.value = [];
+    const finish = () => {
+      phase.value = 'result';
+      // 战报播完后更新状态数据
+      loadStatus();
+      if (d.newTitle) toast.success(`获得称号「${d.newTitle}」！`);
+    };
+    // 服务端战报为空时直接进结算，避免定时器空转
+    if (!reportLines.value.length) {
+      finish();
+      return;
+    }
     phase.value = 'battling';
-    // 逐行输出战报（每 260ms 一行）
+    if (lineTimer) { clearInterval(lineTimer); lineTimer = null; }
+    // 逐行输出战报：新格式每场 1 行 + 冠军 1 行（共 16 行），单行信息量比旧版回合流大，
+    // 因此单行节奏放宽到 340ms；若行数变多则按总时长预算自动压缩，避免播放过久
+    const step = Math.max(160, Math.min(REPORT_LINE_MS, Math.floor(REPORT_TOTAL_MS / reportLines.value.length)));
     let idx = 0;
     lineTimer = setInterval(() => {
       visibleLines.value.push(reportLines.value[idx]);
       idx += 1;
+      keepReportTailVisible();
       if (idx >= reportLines.value.length) {
         clearInterval(lineTimer);
         lineTimer = null;
-        phase.value = 'result';
-        // 战报播完后更新状态数据
-        loadStatus();
-        if (d.newTitle) toast.success(`获得称号「${d.newTitle}」！`);
+        finish();
       }
-    }, 260);
+    }, step);
   } finally {
     loading.value = false;
   }
@@ -352,7 +387,9 @@ onBeforeUnmount(() => { if (lineTimer) clearInterval(lineTimer); });
 
 /* 战报 */
 .report-box { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem; background: var(--bg2); border: 1px solid var(--rule); border-radius: 8px; min-height: 6rem; font-size: 0.72rem; font-family: monospace; color: var(--text); }
-.report-box.small { max-height: 14rem; overflow-y: auto; }
+/* 结算页完整战报：16 行（15 场 + 冠军）单行不换行时约占 327px，
+   22rem=352px 可完整展示且不改变实际高度（高度仍由内容撑开），仅超长战报才滚动 */
+.report-box.small { max-height: 22rem; overflow-y: auto; }
 .report-line { line-height: 1.5; }
 .report-waiting { color: var(--muted); }
 
@@ -363,7 +400,6 @@ onBeforeUnmount(() => { if (lineTimer) clearInterval(lineTimer); });
 .result-main { font-size: 1.1rem; font-weight: 800; }
 .result-banner.win .result-main { color: var(--success); }
 .result-banner.lose .result-main { color: var(--danger); }
-.result-champion { font-size: 0.8rem; color: var(--muted); }
 .result-points { font-size: 0.85rem; font-weight: 700; color: var(--accent2); font-family: monospace; }
 
 .applied-box { margin-top: 0.4rem; padding: 0.4rem 0.5rem; background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; font-size: 0.72rem; }
