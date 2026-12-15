@@ -1,6 +1,4 @@
 /* ====== 费兰德世界 - 暗黑奇幻主题 v2.0 ====== */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
-
 :root {
   /* ====== 主题基色三元组（v2.9 换肤系统） ======
      所有 rgba(面板紫/金) 硬编码统一引用这四个变量，
@@ -43,9 +41,9 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --header-h: 50px;
 
-  /* 字体 */
-  --font: 'Noto Sans SC', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: 'Cinzel', 'Noto Sans SC', serif;
+  /* 字体：纯系统字体栈（不加载任何外部字体，首屏无第三方阻塞请求） */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: Georgia, 'Times New Roman', 'Songti SC', 'STSong', 'SimSun', serif;
 
   /* 动效令牌 */
   --duration-fast: 150ms;
@@ -143,7 +141,7 @@ html, body {
   background: var(--bg);
   background-image:
     /* 主背景图：紫夜城堡（cover 适配，留深色兜底） */
-    url('/img/bg-main.png'),
+    url('/img/bg-main.jpg'),
     radial-gradient(ellipse at 15% 5%, rgba(var(--violet-rgb),0.10), transparent 50%),
     radial-gradient(ellipse at 85% 90%, rgba(var(--gold-rgb),0.08), transparent 50%),
     linear-gradient(180deg, #0a0b14 0%, #06070d 100%);
@@ -485,7 +483,7 @@ select option {
   display: flex;
   /* 雕花底座纹理（横向平铺）+ 深色兜底 */
   background:
-    url('/img/tabbar-bg.png') repeat-x center / auto calc(100% - var(--safe-bottom)),
+    url('/img/tabbar-bg.jpg') repeat-x center / auto calc(100% - var(--safe-bottom)),
     linear-gradient(0deg, rgba(10,11,20,0.92), rgba(var(--panel-rgb),0.78));
   backdrop-filter: blur(14px) saturate(120%);
   -webkit-backdrop-filter: blur(14px) saturate(120%);

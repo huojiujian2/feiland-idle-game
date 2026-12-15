@@ -233,7 +233,7 @@ async function onClaimActive(tier){
 }
 .genesis-portal-rune {
   font-size: 1.6rem;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   color: var(--accent);
   text-shadow: 0 0 12px rgba(var(--gold-rgb),0.7);
   filter: drop-shadow(0 0 8px rgba(var(--gold-rgb),0.5));
@@ -242,7 +242,7 @@ async function onClaimActive(tier){
 }
 .genesis-portal-body { flex: 1; min-width: 0; }
 .genesis-portal-title {
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent);

@@ -249,7 +249,7 @@ onMounted(load)
 
 .title-title {
   text-align: center;
-  font-family: var(--font-display, 'Cinzel', serif);
+  font-family: var(--font-display, Georgia, 'Songti SC', serif);
   font-size: 1.15rem; font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.08em;
