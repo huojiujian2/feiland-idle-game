@@ -1,0 +1,24 @@
+{
+  "description": "灰塔手札 · 微信小游戏（Canvas 渲染）",
+  "projectname": "gretower-notes",
+  "appid": "touristappid",
+  "compileType": "game",
+  "libVersion": "3.5.0",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": false,
+    "urlCheck": false,
+    "postcss": false,
+    "uglifyFileName": false,
+    "ignoreDevUnusedFiles": false
+  },
+  "condition": {
+    "game": {
+      "list": [
+        { "name": "登录页", "pathName": "game.js", "query": "" }
+      ]
+    }
+  }
+}

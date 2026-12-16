@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>灰塔手札 · 界面验证壳</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #05070a;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #game {
+      display: block;
+      touch-action: none;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- 加载顺序与 game.js 保持一致（无构建、无模块打包） -->
+  <script src="/js/core/theme.js"></script>
+  <script src="/js/core/text.js"></script>
+  <script src="/js/core/format.js"></script>
+  <script src="/js/core/layout.js"></script>
+  <script src="/js/core/hit.js"></script>
+  <script src="/js/core/list.js"></script>
+  <script src="/js/core/modal.js"></script>
+  <script src="/js/core/input.js"></script>
+  <script src="/js/core/widgets.js"></script>
+  <script src="/js/net/api.js"></script>
+  <script src="/js/core/app.js"></script>
+  <script src="/js/pages/login.js"></script>
+  <script src="/js/pages/character.js"></script>
+  <script src="/js/pages/map.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/platform/web-adapter.js"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById('game');
+      var platform = GT.platform.createWebPlatform(canvas);
+      // 便于截图脚本 / 控制台读状态
+      window.__GT__ = { platform: platform, gt: GT, game: GT.main.boot(platform) };
+    })();
+  </script>
+</body>
+</html>
