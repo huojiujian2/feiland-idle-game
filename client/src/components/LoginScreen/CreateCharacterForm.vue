@@ -73,7 +73,7 @@
           :disabled="charNameInput.trim().length < 2"
         >
           <span class="btn-rune-flame"></span>
-          <span class="btn-rune-text">⚔ 踏入费兰德</span>
+          <span class="btn-rune-text">⚔ 踏入世界</span>
         </button>
       </div>
     </div>

@@ -18,7 +18,7 @@
           <span class="hero-rune-dot"></span>
         </div>
         <h1 class="login-title">
-          <span class="login-title-main">世界之门的回响</span>
+          <span class="login-title-main">灰塔手札</span>
         </h1>
         <p class="login-subtitle" :key="loginStep + '-sub'">
           <template v-if="loginStep === 'login'">以真名归来</template>

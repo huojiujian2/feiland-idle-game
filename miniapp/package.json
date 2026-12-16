@@ -1,0 +1,17 @@
+{
+  "name": "feiland-minigame",
+  "version": "0.1.0",
+  "private": true,
+  "description": "灰塔手札 · 微信小游戏端（M0 骨架）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "contract": "node scripts/contract-diff.mjs",
+    "check": "npm run contract && npm run build"
+  },
+  "dependencies": {
+    "@vue/reactivity": "^3.5.47"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
